@@ -774,6 +774,11 @@ html.menu-only .split > .w,html.menu-only .split > .k{overflow:visible;height:au
 #cardOpt .tag-pick button:active{transform:scale(.97)}
 
 .heart.bump svg{animation:gBump .32s cubic-bezier(.23,1,.32,1)}@keyframes gBump{40%{transform:scale(1.28)}}
+.k.billside{position:relative}
+.bill-foot{position:absolute;left:0;right:0;bottom:10px;margin:0;text-align:center;font-family:var(--hei);font-size:11px;letter-spacing:.08em;color:var(--sub-k);opacity:.75}
+.bill-foot a{color:var(--bone);text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:10px 2px;margin:-10px 0}
+@media (min-width:761px){.k.billside{padding-bottom:44px !important}}
+@media (max-width:760px){.bill-foot{position:static;margin-top:28px}}
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
 </style>
 </head>
@@ -920,10 +925,10 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
     <div class="receipt" id="receipt" data-tilt></div>
     <p class="bill-it it" lang="it">Nulla si perde, tutto si conserva.</p>
     <button type="button" class="lnk u bill-dl" id="billMenu">下載今晚的菜單卡</button>
+    <p class="bill-foot">Vano Gravari 生誕　非官方粉絲網站</p>
   </div>
 </section>
 </main>
-<footer class="foot"><span>標本與殘骸　Vano Gravari 生誕　非官方粉絲網站　<a class="thx" href="https://www.facebook.com/profile.php?id=61577089949676" target="_blank" rel="noopener">多謝款待</a></span><button type="button" id="rulesBtn2">規矩與動態設定</button></footer>
 
 <dialog id="rulesDlg" aria-labelledby="rulesH">
   <div class="dlg" style="position:relative">
@@ -1667,7 +1672,7 @@ function paintBill() {
       row('燭火蠟淚', drips ? `${drips} 滴` : '尚未點蠟', !drips),
       row('點餐單', a ? `${a} 張` : '尚未遞單', !a)),
     el('div', { class: 'blk end' }, '本店不收現金。', el('br'), '這筆帳，記在你的心上。'),
-    el('p', { class: 'thx', text: '多謝款待' }));
+    el('p', { class: 'thx' }, el('a', { href: 'https://www.facebook.com/profile.php?id=61577089949676', target: '_blank', rel: 'noopener', text: '多謝款待', style: 'color:inherit' })));
 }
 
 /* ========== 共用 ========== */
@@ -3208,7 +3213,7 @@ function init() {
   $('#allBtn').addEventListener('click', () => openAll(null));
   $('#askOpen').addEventListener('click', () => { paintAskQuota(); paintRepQuota(); renderMine(); $('#askDlg').showModal(); });
   $('#askForm').addEventListener('submit', sendAsk);
-  $('#rulesLink').addEventListener('click', openRules); $('#rulesBtn2').addEventListener('click', openRules);
+  $('#rulesLink').addEventListener('click', openRules); 
   $('#menuBtn').addEventListener('click', () => $('#menuDlg').showModal());
   document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', () => $('#menuDlg').close()));
   document.querySelector('[data-rules]').addEventListener('click', openRules);
