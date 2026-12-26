@@ -295,11 +295,104 @@ dialog[open]{animation:dlg 240ms var(--ease)}
 .ov-line.r .pre{display:none}
 @media (max-width:760px){.ov-line.r .pre{display:inline}}
 
+
+/* ---------- Logo ---------- */
+.topnav .logo{position:absolute;left:22px;top:14px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--ink);pointer-events:auto}
+.topnav .logo .lg{width:34px;height:34px}
+.topnav .nl{left:84px}
+.topnav .ph .brand{gap:10px}
+.topnav .ph .brand .lg{width:28px;height:28px;flex:none}
+.m-only{display:none}
+.mbar{display:none}
+#spBack{display:none}
+
+@media (max-width:760px){
+  .m-only{display:revert}
+  .d-only{display:none !important}
+  body{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+  /* 開場：避開底部章節列 */
+  .ov-hint{bottom:96px}
+  .candle{bottom:76px}
+  .ov-line.r{top:auto;bottom:150px}
+
+  /* 一章一色，換章時接縫線掃過 */
+  .split{position:relative}
+  .split::before{content:'';position:absolute;left:0;right:0;top:0;height:1px;z-index:2;background:var(--rose);transform:scaleX(0);transform-origin:left;transition:transform 900ms var(--ease)}
+  .split.m-in::before{transform:scaleX(1)}
+  body.no-motion .split::before{transform:scaleX(1)}
+
+  /* II 氣味標籤：一題一面，整面反色 */
+  #scent .k{display:none}
+  #scent .w{min-height:calc(100svh - 56px);transition:background-color 380ms ease,color 380ms ease}
+  #scent .w.inv{background:var(--night);color:var(--bone)}
+  #scent .w.inv .ans .no,#scent .w.inv .ans .desc,#scent .w.inv .q-foot .lnk,#scent .w.inv .pos{color:var(--sub-k)}
+  #scent .w.inv .result-big,#scent .w.inv .cta{color:var(--rose)}
+  #scent .w.inv .result-sub{color:var(--sub-k)}
+  #scent .w .result-q{color:inherit;font-size:18px}
+  #scent .answers{display:grid;grid-template-columns:1fr 1fr;gap:28px 18px;margin-top:30px}
+  #scent .ans .big{font-size:clamp(28px,8.6vw,36px);margin-top:4px;text-underline-offset:8px}
+  #scent .ans .desc{font-size:13px;line-height:1.65;margin-top:8px}
+  #scent .ans .desc br{display:none}
+  #scent .qtext{font-size:21px}
+  #scent .q-foot{margin-top:auto;padding-top:24px}
+
+  /* III 獻上標本：兩步（表單 → 食譜） */
+  #offer .k{display:none}
+  #offer.flip .w{display:none}
+  #offer.flip .k{display:block;min-height:calc(100svh - 56px);padding-top:calc(var(--navh) + 24px)}
+  #scent #quizL.res{display:block}
+  .pv-mini{position:static;display:block;width:150px;margin:18px 0 0 auto}
+  .pv-back{display:flex;gap:26px;flex-wrap:wrap;margin-top:34px}
+
+  /* V 館藏：清單在黑底，點開從底部拉出標本卡 */
+  #archive .k{min-height:0}
+  #spView{position:fixed;left:0;right:0;bottom:0;z-index:45;max-height:86svh;overflow:auto;overscroll-behavior:contain;
+    padding:18px 22px calc(34px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform 320ms var(--ease);
+    box-shadow:0 -12px 40px rgba(0,0,0,.35)}
+  #spView.open{transform:none}
+  #spView .grab{display:block;width:44px;height:4px;margin:0 auto 6px;background:rgba(22,20,19,.25);border-radius:2px}
+  #spView .sheet-x{position:absolute;right:8px;top:6px;min-width:44px;min-height:44px;background:none;border:0;font-size:22px;color:var(--ink)}
+  #spView .swipe-tip{margin:22px 0 0;font-family:var(--hei);font-size:12px;letter-spacing:.12em;color:var(--sub-w)}
+  #spView.slide-l{animation:sl 260ms var(--ease)}
+  #spView.slide-r{animation:sr 260ms var(--ease)}
+  @keyframes sl{from{opacity:.2;transform:translateX(-24px)}}
+  @keyframes sr{from{opacity:.2;transform:translateX(24px)}}
+  #spBack{display:block;position:fixed;inset:0;z-index:44;background:rgba(17,16,16,.6);opacity:0;pointer-events:none;transition:opacity 260ms ease}
+  #spBack.on{opacity:1;pointer-events:auto}
+  #spView .bigno{font-size:104px;margin-top:0}
+  #spView .eyebrow{display:none}
+  .arch-m{margin:0 0 8px}
+
+  /* VI 私房竊語：左右滑動 */
+  #wOld,#wNew{display:none}
+  #whisperBox{touch-action:pan-y}
+  #whisperBox.slide-l{animation:sl 260ms var(--ease)}
+  #whisperBox.slide-r{animation:sr 260ms var(--ease)}
+  .wq-nav .tip{font-family:var(--hei);font-size:12px;letter-spacing:.12em;color:var(--sub-w)}
+
+  /* 頂欄：Logo 與規矩；底部章節列 */
+  #menuBtn,.topnav .logo{display:none !important}
+  .topnav .ph .rules-m{min-width:44px;min-height:44px;background:none;border:0;font-family:var(--hei);font-size:14px;color:var(--bone)}
+  .mbar{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--night);border-top:1px solid var(--rule-k);padding-bottom:env(safe-area-inset-bottom)}
+  .mbar .prog{position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--rose)}
+  .mbar ol{display:grid;grid-template-columns:repeat(6,1fr);margin:0;padding:0;list-style:none}
+  .mbar button{width:100%;min-height:56px;background:none;border:0;padding:6px 0 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--sub-k);font-family:var(--hei)}
+  .mbar .r{font-family:var(--ital);font-style:italic;font-size:17px;line-height:1}
+  .mbar .t{font-size:11px;letter-spacing:.08em}
+  .mbar button[aria-current="true"]{color:var(--bone)}
+  .mbar button[aria-current="true"] .r{color:var(--rose)}
+  .mbar button:active{transform:scale(.96)}
+
+  /* 提示移到上方 */
+  #toast{top:calc(var(--navh) + 8px);bottom:auto;transform:translate(-50%,-12px)}
+}
+
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
 </style>
 </head>
 <body>
 <header class="topnav">
+  <a class="logo" href="#overture" aria-label="標本與殘骸：回到頁首"><svg class="lg" viewBox="0 0 64 64" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M46.88 11.15Q46.48 10.79 45.82 10.59Q45.16 10.39 44.49 10.41Q43.83 10.43 39.51 11.01Q35.19 11.59 23.85 12.84Q12.50 14.08 8.68 14.34Q4.86 14.61 4.36 14.69Q3.86 14.77 3.42 14.95Q2.98 15.13 2.55 15.57Q2.13 16.01 1.97 16.49Q1.81 16.98 1.83 17.38Q1.85 17.78 1.97 18.12Q2.09 18.46 2.53 18.90Q2.98 19.35 3.62 19.53Q4.26 19.71 8.32 19.49Q12.38 19.27 19.37 18.64Q26.36 18.02 28.46 17.76Q30.57 17.50 30.84 17.54Q31.10 17.58 28.32 19.91Q25.55 22.24 23.54 24.43Q21.54 26.62 20.89 27.46Q20.25 28.30 19.29 29.85Q18.32 31.40 17.68 32.70Q17.04 34.01 16.59 35.29Q16.15 36.58 15.91 37.72Q15.67 38.87 15.63 40.36Q15.59 41.84 15.69 42.71Q15.79 43.57 16.11 44.61Q16.43 45.66 16.82 46.40Q17.20 47.14 17.78 47.95Q18.36 48.75 18.96 49.37Q19.57 50.00 20.59 50.74Q21.62 51.48 22.74 52.03Q23.87 52.57 24.89 52.87Q25.91 53.17 27.32 53.37Q28.73 53.57 29.85 53.59Q30.98 53.61 32.60 53.45Q34.23 53.29 35.62 52.95Q37.00 52.61 37.86 52.29Q38.73 51.97 39.81 51.34Q40.90 50.72 41.68 50.00Q42.46 49.27 42.89 48.63Q43.31 47.99 43.57 47.18Q43.83 46.38 43.79 45.46Q43.75 44.53 43.37 43.63Q42.99 42.73 42.22 41.80Q41.46 40.88 40.82 40.36Q40.17 39.83 38.67 38.91Q37.16 37.99 37.26 37.91Q37.36 37.82 39.23 37.36Q41.10 36.90 41.24 37.02Q41.38 37.14 41.74 38.17Q42.10 39.19 42.52 40.03Q42.95 40.88 43.85 42.16Q44.75 43.45 45.74 44.39Q46.72 45.34 47.31 45.72Q47.89 46.10 48.75 46.52Q49.62 46.94 50.70 47.24Q51.78 47.55 52.45 47.65Q53.11 47.75 53.83 47.77Q54.56 47.79 55.46 47.69Q56.36 47.59 57.33 47.35Q58.29 47.10 58.93 46.84Q59.58 46.58 60.22 46.12Q60.86 45.66 61.28 45.12Q61.71 44.57 61.93 43.91Q62.15 43.25 62.09 42.38Q62.03 41.52 61.89 41.12Q61.75 40.72 61.45 40.24Q61.14 39.75 60.64 39.25Q60.14 38.75 59.66 38.47Q59.18 38.19 58.69 38.09Q58.21 37.99 57.73 38.05Q57.25 38.11 56.87 38.31Q56.48 38.51 56.14 38.89Q55.80 39.27 55.64 39.67Q55.48 40.07 55.48 40.56Q55.48 41.04 55.66 41.48Q55.84 41.92 55.76 42.06Q55.68 42.20 54.50 42.26Q53.31 42.32 52.31 42.04Q51.30 41.76 50.54 41.28Q49.78 40.80 48.85 39.75Q47.93 38.71 47.45 37.70Q46.96 36.70 46.50 35.33Q46.04 33.97 45.68 33.35Q45.32 32.72 44.73 32.24Q44.15 31.76 43.43 31.54Q42.71 31.32 42.18 31.32Q41.66 31.32 40.68 31.50Q39.69 31.68 35.43 32.72Q31.18 33.77 30.17 34.23Q29.17 34.69 28.87 34.97Q28.57 35.25 28.30 35.68Q28.04 36.10 27.92 36.60Q27.80 37.10 27.82 37.52Q27.84 37.95 27.94 38.29Q28.04 38.63 28.30 39.03Q28.57 39.43 29.21 39.95Q29.85 40.48 32.12 41.58Q34.39 42.69 35.86 43.61Q37.32 44.53 37.72 44.92Q38.13 45.30 38.23 45.50Q38.33 45.70 38.15 45.92Q37.97 46.14 37.60 46.38Q37.24 46.62 35.92 47.14Q34.59 47.67 33.41 47.89Q32.22 48.11 30.92 48.15Q29.61 48.19 28.30 48.01Q27.00 47.83 26.05 47.51Q25.11 47.18 24.17 46.60Q23.22 46.02 22.76 45.54Q22.30 45.06 21.86 44.25Q21.41 43.45 21.23 42.67Q21.05 41.88 21.01 41.18Q20.97 40.48 21.21 39.13Q21.46 37.78 22.20 35.98Q22.94 34.17 24.41 32.00Q25.87 29.83 26.74 28.85Q27.60 27.86 29.03 26.48Q30.45 25.09 32.82 23.24Q35.19 21.39 37.82 19.83Q40.46 18.26 42.81 17.20Q45.16 16.13 45.94 15.69Q46.72 15.25 47.14 14.69Q47.57 14.12 47.65 13.84Q47.73 13.56 47.73 13.08Q47.73 12.60 47.51 12.05Q47.29 11.51 46.88 11.15Z"/></svg></a>
   <nav class="nl" aria-label="章節">
     <a href="#overture" data-ch="overture">餐桌陳列</a><a href="#scent" data-ch="scent">氣味標籤</a><a href="#offer" data-ch="offer">獻上標本</a>
   </nav>
@@ -307,7 +400,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
   <nav class="nr" aria-label="章節（續）">
     <a href="#offer" data-ch="recipe">食譜閱覽</a><a href="#archive" data-ch="archive">館藏陳列</a><a href="#rules" data-ch="rules" id="rulesLink">規矩</a>
   </nav>
-  <div class="ph"><a class="brand" href="#overture">標本與殘骸</a><button type="button" id="menuBtn" aria-haspopup="dialog">目次</button></div>
+  <div class="ph"><a class="brand" href="#overture"><svg class="lg" viewBox="0 0 64 64" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M46.88 11.15Q46.48 10.79 45.82 10.59Q45.16 10.39 44.49 10.41Q43.83 10.43 39.51 11.01Q35.19 11.59 23.85 12.84Q12.50 14.08 8.68 14.34Q4.86 14.61 4.36 14.69Q3.86 14.77 3.42 14.95Q2.98 15.13 2.55 15.57Q2.13 16.01 1.97 16.49Q1.81 16.98 1.83 17.38Q1.85 17.78 1.97 18.12Q2.09 18.46 2.53 18.90Q2.98 19.35 3.62 19.53Q4.26 19.71 8.32 19.49Q12.38 19.27 19.37 18.64Q26.36 18.02 28.46 17.76Q30.57 17.50 30.84 17.54Q31.10 17.58 28.32 19.91Q25.55 22.24 23.54 24.43Q21.54 26.62 20.89 27.46Q20.25 28.30 19.29 29.85Q18.32 31.40 17.68 32.70Q17.04 34.01 16.59 35.29Q16.15 36.58 15.91 37.72Q15.67 38.87 15.63 40.36Q15.59 41.84 15.69 42.71Q15.79 43.57 16.11 44.61Q16.43 45.66 16.82 46.40Q17.20 47.14 17.78 47.95Q18.36 48.75 18.96 49.37Q19.57 50.00 20.59 50.74Q21.62 51.48 22.74 52.03Q23.87 52.57 24.89 52.87Q25.91 53.17 27.32 53.37Q28.73 53.57 29.85 53.59Q30.98 53.61 32.60 53.45Q34.23 53.29 35.62 52.95Q37.00 52.61 37.86 52.29Q38.73 51.97 39.81 51.34Q40.90 50.72 41.68 50.00Q42.46 49.27 42.89 48.63Q43.31 47.99 43.57 47.18Q43.83 46.38 43.79 45.46Q43.75 44.53 43.37 43.63Q42.99 42.73 42.22 41.80Q41.46 40.88 40.82 40.36Q40.17 39.83 38.67 38.91Q37.16 37.99 37.26 37.91Q37.36 37.82 39.23 37.36Q41.10 36.90 41.24 37.02Q41.38 37.14 41.74 38.17Q42.10 39.19 42.52 40.03Q42.95 40.88 43.85 42.16Q44.75 43.45 45.74 44.39Q46.72 45.34 47.31 45.72Q47.89 46.10 48.75 46.52Q49.62 46.94 50.70 47.24Q51.78 47.55 52.45 47.65Q53.11 47.75 53.83 47.77Q54.56 47.79 55.46 47.69Q56.36 47.59 57.33 47.35Q58.29 47.10 58.93 46.84Q59.58 46.58 60.22 46.12Q60.86 45.66 61.28 45.12Q61.71 44.57 61.93 43.91Q62.15 43.25 62.09 42.38Q62.03 41.52 61.89 41.12Q61.75 40.72 61.45 40.24Q61.14 39.75 60.64 39.25Q60.14 38.75 59.66 38.47Q59.18 38.19 58.69 38.09Q58.21 37.99 57.73 38.05Q57.25 38.11 56.87 38.31Q56.48 38.51 56.14 38.89Q55.80 39.27 55.64 39.67Q55.48 40.07 55.48 40.56Q55.48 41.04 55.66 41.48Q55.84 41.92 55.76 42.06Q55.68 42.20 54.50 42.26Q53.31 42.32 52.31 42.04Q51.30 41.76 50.54 41.28Q49.78 40.80 48.85 39.75Q47.93 38.71 47.45 37.70Q46.96 36.70 46.50 35.33Q46.04 33.97 45.68 33.35Q45.32 32.72 44.73 32.24Q44.15 31.76 43.43 31.54Q42.71 31.32 42.18 31.32Q41.66 31.32 40.68 31.50Q39.69 31.68 35.43 32.72Q31.18 33.77 30.17 34.23Q29.17 34.69 28.87 34.97Q28.57 35.25 28.30 35.68Q28.04 36.10 27.92 36.60Q27.80 37.10 27.82 37.52Q27.84 37.95 27.94 38.29Q28.04 38.63 28.30 39.03Q28.57 39.43 29.21 39.95Q29.85 40.48 32.12 41.58Q34.39 42.69 35.86 43.61Q37.32 44.53 37.72 44.92Q38.13 45.30 38.23 45.50Q38.33 45.70 38.15 45.92Q37.97 46.14 37.60 46.38Q37.24 46.62 35.92 47.14Q34.59 47.67 33.41 47.89Q32.22 48.11 30.92 48.15Q29.61 48.19 28.30 48.01Q27.00 47.83 26.05 47.51Q25.11 47.18 24.17 46.60Q23.22 46.02 22.76 45.54Q22.30 45.06 21.86 44.25Q21.41 43.45 21.23 42.67Q21.05 41.88 21.01 41.18Q20.97 40.48 21.21 39.13Q21.46 37.78 22.20 35.98Q22.94 34.17 24.41 32.00Q25.87 29.83 26.74 28.85Q27.60 27.86 29.03 26.48Q30.45 25.09 32.82 23.24Q35.19 21.39 37.82 19.83Q40.46 18.26 42.81 17.20Q45.16 16.13 45.94 15.69Q46.72 15.25 47.14 14.69Q47.57 14.12 47.65 13.84Q47.73 13.56 47.73 13.08Q47.73 12.60 47.51 12.05Q47.29 11.51 46.88 11.15Z"/></svg><span>標本與殘骸</span></a><button type="button" id="menuBtn" aria-haspopup="dialog">目次</button><button type="button" class="rules-m" id="rulesM" aria-haspopup="dialog">規矩</button></div>
 </header>
 
 <main>
@@ -368,6 +461,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
       <div class="f-act">
         <button type="submit" class="cta" id="fSubmit" style="color:var(--red)">封蠟，送進館藏　→</button>
         <button type="button" class="lnk u sub-w" id="fImgBtn">附上一張圖</button>
+        <button type="button" class="lnk u sub-w m-only" id="pvOpen">預覽這一頁</button>
       </div>
       <p class="f-quota" id="fQuota"></p>
     </form>
@@ -383,12 +477,14 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
     <p class="pv-msg" id="pvMsg">你寫下的獻詞會出現在這裡，一字不改。</p>
     <img class="pv-img" id="pvImg" alt="" hidden referrerpolicy="no-referrer"><p class="pv-art" id="pvArt" hidden></p>
     <div class="note"><p class="t">美食家摘記</p><p class="b" id="pvNote">封蠟之後，由他親自寫上。</p></div>
+    <div class="pv-back m-only"><button type="button" class="cta" id="pvBack" style="color:var(--rose)">回去修改</button></div>
   </div>
 </section>
 
 <!-- V 館藏陳列 -->
 <section id="archive" class="split" aria-labelledby="archTitle">
-  <div class="w pad" id="spView">
+  <div class="w pad" id="spView" aria-label="標本卡">
+    <span class="grab m-only" aria-hidden="true"></span><button type="button" class="sheet-x m-only" id="spClose" aria-label="關閉標本卡">×</button>
     <h2 class="eyebrow" id="archTitle">V　館藏陳列</h2>
     <p class="bigno" aria-hidden="true" id="spNo">004</p>
     <h3 class="sp-name" id="spName"></h3>
@@ -398,8 +494,11 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
     <p class="sp-meta" id="spArt" hidden></p>
     <div class="crit" id="spCrit" hidden><p class="t">美食家摘記</p><p class="b" id="spCritB"></p></div>
     <div class="sp-act" id="spAct"></div>
+    <p class="swipe-tip m-only">左右滑動，看上一枚、下一枚</p>
   </div>
+  <div id="spBack" aria-hidden="true"></div>
   <div class="k pad">
+    <p class="eyebrow arch-m m-only">V　館藏陳列</p>
     <div class="ctl-row" id="filters" role="group" aria-label="依風味篩選"></div>
     <div class="ctl-row" id="sorts" role="group" aria-label="排序" style="margin-top:4px"></div>
     <ol class="idx" id="idx"></ol>
@@ -413,7 +512,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
     <p class="eyebrow">VI</p>
     <h2 class="h2big" style="font-size:clamp(46px,4.5vw,64px)">私房竊語</h2>
     <div id="whisperBox"></div>
-    <div class="wq-nav"><button type="button" id="wOld">← 較舊</button><span class="mono sub-w" style="font-size:13px" id="wPos"></span><button type="button" id="wNew">較新 →</button></div>
+    <div class="wq-nav"><button type="button" id="wOld">← 較舊</button><span class="mono sub-w" style="font-size:13px" id="wPos"></span><button type="button" id="wNew">較新 →</button><span class="tip m-only">左右滑動翻看</span></div>
     <div class="wq-links"><button type="button" class="lnk" id="askOpen">寫一張點餐單</button><button type="button" class="lnk sub-w" id="allBtn" aria-expanded="false">查看全部回覆</button></div>
     <ul class="wq-all" id="wAll" hidden></ul>
   </div>
@@ -465,6 +564,14 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
   </div>
 </dialog>
 
+<nav class="mbar" aria-label="章節"><span class="prog" id="mProg"></span><ol>
+  <li><button type="button" data-m="overture"><span class="r">I</span><span class="t">餐桌</span></button></li>
+  <li><button type="button" data-m="scent"><span class="r">II</span><span class="t">氣味</span></button></li>
+  <li><button type="button" data-m="offer"><span class="r">III</span><span class="t">獻上</span></button></li>
+  <li><button type="button" data-m="recipe"><span class="r">IV</span><span class="t">食譜</span></button></li>
+  <li><button type="button" data-m="archive"><span class="r">V</span><span class="t">館藏</span></button></li>
+  <li><button type="button" data-m="whisper"><span class="r">VI</span><span class="t">竊語</span></button></li>
+</ol></nav>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -765,6 +872,7 @@ function drip() {
   paintBill();
 }
 
+const isM = () => matchMedia('(max-width:760px)').matches;
 /* ========== II 氣味標籤 ========== */
 let qi = 0, picks = [];
 let verified = store.get('g_quiz', null);
@@ -785,16 +893,18 @@ function ansBtn(i) {
 function renderQuiz() {
   const L = $('#quizL'), R = $('#quizR'); L.textContent = ''; R.textContent = '';
   if (qi >= QUIZ.length) { showResult(); return; }
-  const [a, b] = splitQ(QUIZ[qi].q);
-  $('#qL').textContent = a; $('#qR').textContent = b;
-  L.append(ansBtn(0), ansBtn(1)); R.append(ansBtn(2), ansBtn(3));
-  $('#qPosL').textContent = pad3(qi + 1).slice(1); $('#qPosR').textContent = `/ ${pad3(QUIZ.length).slice(1)}`;
+  const m = isM();
+  L.classList.remove('res');
+  $('#scent .w').classList.toggle('inv', m && qi % 2 === 0);
+  if (m) { $('#qL').textContent = QUIZ[qi].q; $('#qR').textContent = ''; L.append(ansBtn(0), ansBtn(1), ansBtn(2), ansBtn(3)); }
+  else { const [a, b] = splitQ(QUIZ[qi].q); $('#qL').textContent = a; $('#qR').textContent = b; L.append(ansBtn(0), ansBtn(1)); R.append(ansBtn(2), ansBtn(3)); }
+  $('#qPosL').textContent = pad3(qi + 1).slice(1) + (m ? ` / ${pad3(QUIZ.length).slice(1)}` : ''); $('#qPosR').textContent = `/ ${pad3(QUIZ.length).slice(1)}`;
   $('#qBack').hidden = qi === 0; $('#qBack').textContent = '← 上一題';
 }
 function answer(cat) {
   picks[qi] = cat;
   const sec = $('#scent');
-  if (reduced()) { qi++; renderQuiz(); return; }
+  if (reduced() || isM()) { qi++; renderQuiz(); if (isM() && sec.getBoundingClientRect().top < -10) sec.scrollIntoView({ behavior: 'auto' }); return; }
   sec.classList.add('fading');
   setTimeout(() => { qi++; renderQuiz(); sec.classList.remove('fading'); }, 220);
 }
@@ -805,13 +915,15 @@ function showResult() {
   if (picks.length) { const last = picks[picks.length - 1]; if (scores[last] === scores[best]) best = last; }
   verified = best; store.set('g_quiz', best); unlockOffer(); paintBill();
   const L = $('#quizL'), R = $('#quizR'); L.textContent = ''; R.textContent = '';
-  $('#qL').textContent = '今晚的你，'; $('#qR').textContent = '氣味是——';
+  const m = isM();
+  $('#scent .w').classList.toggle('inv', m); L.classList.add('res');
+  $('#qL').textContent = m ? '今晚的你，氣味是——' : '今晚的你，'; $('#qR').textContent = m ? '' : '氣味是——';
   L.append(el('div', {}, el('p', { class: 'result-big', text: best }), el('p', { class: 'result-sub', text: FLAVOR_META[best].subtitle })));
-  R.append(el('div', {}, el('p', { class: 'result-q', text: `「${DIAGNOSIS[best]}」` }),
+  (m ? L : R).append(el('div', {}, el('p', { class: 'result-q', text: `「${DIAGNOSIS[best]}」` }),
     el('div', { style: 'display:flex;gap:28px;align-items:center;flex-wrap:wrap;margin-top:30px' },
       el('a', { class: 'cta', href: '#offer', text: '去獻上標本　→' }),
       el('button', { class: 'lnk u sub-k', type: 'button', text: '重新聞一次', onclick: () => { qi = 0; picks = []; renderQuiz(); } }))));
-  $('#qPosL').textContent = '04'; $('#qPosR').textContent = '/ 04';
+  $('#qPosL').textContent = m ? '04 / 04' : '04'; $('#qPosR').textContent = '/ 04';
   if ($('#scent').getBoundingClientRect().top < -40) $('#scent').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' });
   $('#qBack').hidden = true;
 }
@@ -893,11 +1005,17 @@ async function submitOffer(e) {
     $('#offerForm').reset(); imgData = ''; $('#fThumb').hidden = true; $('#fCount').textContent = '0 / 1000'; renderFlavorOpts();
     toast(sp ? `已封蠟，收進館藏第 ${pad3(numOf(sp.id))} 號。` : '已寫入館藏。');
     paintPreview(); renderArchive(); paintBill(); paintOfferQuota();
+    if (isM()) flipOffer(true);
   } catch (err) {
     console.warn('[館藏] 送出失敗：', err); toast('這次沒能送進館藏，再試一次吧。');
   } finally { btn.disabled = false; btn.textContent = label; }
 }
 
+function flipOffer(on) {
+  $('#offer').classList.toggle('flip', on);
+  $('#pvBack').textContent = pvSealed ? '再獻上一枚' : '回去修改';
+  if (isM()) $('#offer').scrollIntoView({ behavior: 'auto' });
+}
 /* ========== V 館藏陳列 ========== */
 let filter = '全部', sortMode = 'time', sortDir = 1, shuffleSeed = 1, curId = null;
 const PAGE = () => (matchMedia('(max-width:760px)').matches ? 6 : 8);
@@ -955,7 +1073,7 @@ function renderIndex() {
     const on = sp.id === curId;
     const li = el('li', { class: on ? 'on' : '' },
       el('span', { class: 'n', text: pad3(numOf(sp.id)) }),
-      el('button', { class: 'who', type: 'button', 'aria-current': on ? 'true' : null, text: sp.donor, onclick: () => { renderView(sp); renderIndex(); if (matchMedia('(max-width:760px)').matches) $('#spView').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }); } }),
+      el('button', { class: 'who', type: 'button', 'aria-current': on ? 'true' : null, text: sp.donor, onclick: () => { renderView(sp); renderIndex(); if (isM()) openSheet(); } }),
       el('span', { class: 'c', text: sp.category }),
       el('span', { class: 'h', text: `${liked.has(sp.id) ? '♥' : '♡'} ${sp.resonances}` }));
     ol.append(li);
@@ -973,6 +1091,35 @@ function renderArchive() {
   renderIndex();
 }
 
+let sheetFrom = null;
+function openSheet() {
+  const v = $('#spView'); sheetFrom = document.activeElement;
+  v.scrollTop = 0; v.classList.add('open'); $('#spBack').classList.add('on'); document.body.style.overflow = 'hidden';
+  v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); $('#spClose').focus({ preventScroll: true });
+}
+function closeSheet() {
+  const v = $('#spView'); if (!v.classList.contains('open')) return;
+  v.classList.remove('open'); $('#spBack').classList.remove('on'); document.body.style.overflow = '';
+  v.removeAttribute('role'); v.removeAttribute('aria-modal'); if (sheetFrom && sheetFrom.focus) sheetFrom.focus({ preventScroll: true });
+}
+function stepSheet(d) {
+  const list = shelfList(); if (list.length < 2) return;
+  let i = list.findIndex(s => s.id === curId); i = (i + d + list.length) % list.length;
+  const need = i + 1; if (need > shown) shown = need;
+  renderView(list[i]); renderIndex();
+  const v = $('#spView'); v.scrollTop = 0;
+  if (!reduced()) { v.classList.remove('slide-l', 'slide-r'); void v.offsetWidth; v.classList.add(d > 0 ? 'slide-r' : 'slide-l'); }
+}
+function onSwipe(node, cb) {
+  let x0 = 0, y0 = 0, t0 = 0, on = false;
+  node.addEventListener('touchstart', (e) => { if (e.touches.length !== 1) { on = false; return; } on = true; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); }, { passive: true });
+  node.addEventListener('touchend', (e) => {
+    if (!on) return; on = false;
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0, v = Math.abs(dx) / Math.max(1, Date.now() - t0);
+    if (Math.abs(dx) > Math.abs(dy) * 1.3 && (Math.abs(dx) > 56 || v > .5)) cb(dx < 0 ? 1 : -1, 'x');
+    else if (dy > 90 && Math.abs(dy) > Math.abs(dx) * 1.3) cb(0, 'down');
+  }, { passive: true });
+}
 /* ========== VI 私房竊語與點餐單 ========== */
 let qa = [], wi = 0;
 const likedQ = new Set(store.get('g_likedQ', []));
@@ -988,6 +1135,10 @@ function renderWhisper() {
   hb.addEventListener('click', () => { if (likedQ.has(q.id)) return; likedQ.add(q.id); store.set('g_likedQ', [...likedQ]); q.resonances++; if (online()) post({ action: 'resonateq', id: q.id }).catch(() => {}); hb.setAttribute('aria-pressed', 'true'); hb.lastChild.textContent = `${q.resonances}　共鳴`; });
   box.append(hb);
   $('#wPos').textContent = `${wi + 1} / ${qa.length}`;
+}
+function stepWhisper(d) {
+  if (qa.length < 2) return; wi += d; renderWhisper();
+  const b = $('#whisperBox'); if (!reduced()) { b.classList.remove('slide-l', 'slide-r'); void b.offsetWidth; b.classList.add(d > 0 ? 'slide-r' : 'slide-l'); }
 }
 function renderAll() {
   const ul = $('#wAll'); ul.textContent = '';
@@ -1054,6 +1205,24 @@ function setupChapters() {
   }, { rootMargin: '-45% 0px -45% 0px' });
   for (const id of Object.keys(map)) io.observe(document.getElementById(id));
 }
+function setupMobile() {
+  const btns = [...document.querySelectorAll('.mbar [data-m]')];
+  const order = ['overture', 'scent', 'offer', 'archive', 'whisper'];
+  const cur = (id) => btns.forEach(b => b.setAttribute('aria-current', String(b.dataset.m === id || (id === 'offer' && b.dataset.m === 'recipe' && $('#offer').classList.contains('flip') ))));
+  const io = new IntersectionObserver((ents) => { for (const en of ents) if (en.isIntersecting) cur(en.target.id); }, { rootMargin: '-40% 0px -55% 0px' });
+  order.forEach(id => io.observe(document.getElementById(id)));
+  const seam = new IntersectionObserver((ents) => { for (const en of ents) if (en.isIntersecting) { en.target.classList.add('m-in'); seam.unobserve(en.target); } }, { rootMargin: '0px 0px -30% 0px' });
+  document.querySelectorAll('main .split').forEach(sp => seam.observe(sp));
+  btns.forEach(b => b.addEventListener('click', () => {
+    const t = b.dataset.m;
+    if (t === 'recipe') { flipOffer(true); cur('offer'); return; }
+    if (t === 'offer' && $('#offer').classList.contains('flip') && !pvSealed) flipOffer(false);
+    document.getElementById(t).scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' });
+  }));
+  const prog = $('#mProg');
+  const p = () => { const h = document.documentElement.scrollHeight - innerHeight; prog.style.width = (h > 0 ? Math.min(100, scrollY / h * 100) : 0) + '%'; };
+  addEventListener('scroll', p, { passive: true }); p();
+}
 function paintMotion() {
   const sys = matchMedia('(prefers-reduced-motion: reduce)').matches;
   $('#motionBtn').textContent = motionOn ? '開啟' : '關閉'; $('#motionBtn').setAttribute('aria-pressed', String(motionOn));
@@ -1103,6 +1272,16 @@ function init() {
   document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', (e) => { if (e.target === d) d.close(); }));
   $('#motionBtn').addEventListener('click', () => { motionOn = !motionOn; store.set('g_motion', motionOn); paintMotion(); });
   matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', paintMotion);
+  setupMobile();
+  $('#pvOpen').addEventListener('click', () => flipOffer(true));
+  $('#pvBack').addEventListener('click', () => { if (pvSealed) { pvSealed = null; paintPreview(); } flipOffer(false); });
+  $('#spClose').addEventListener('click', closeSheet);
+  $('#spBack').addEventListener('click', closeSheet);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+  onSwipe($('#spView'), (d, kind) => { if (!isM() || !$('#spView').classList.contains('open')) return; if (kind === 'x') stepSheet(d); else if ($('#spView').scrollTop <= 0) closeSheet(); });
+  onSwipe($('#whisperBox'), (d, kind) => { if (kind === 'x') stepWhisper(d); });
+  $('#rulesM').addEventListener('click', openRules);
+  matchMedia('(max-width:760px)').addEventListener('change', () => { closeSheet(); $('#offer').classList.remove('flip'); renderQuiz(); });
   sync(); loadQA(); loadWax();
   addEventListener('pagehide', () => { flushWax(); flushRes(); });
 }
