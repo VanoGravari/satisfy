@@ -7,6 +7,12 @@
 <meta name="description" content="標本與殘骸：因Vano Gravari而存在。回答四道題、貼上氣味標籤並獻詞，翻閱其他人留下的館藏。">
 <meta property="og:title" content="標本與殘骸">
 <meta property="og:description" content="標本與殘骸：因Vano Gravari而存在。回答四道題、貼上氣味標籤並獻詞，翻閱其他人留下的館藏。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vanogravari.github.io/satisfy/G/">
+<meta property="og:image" content="https://vanogravari.github.io/satisfy/G/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#111010">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -980,7 +986,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
 <dialog id="holoDlg" aria-label="放大檢視標本">
   <button type="button" class="x" data-close aria-label="關閉">×</button>
   <div class="holo" id="holoCard" data-tilt></div>
-  <div class="h-act"><button type="button" class="lnk u" id="holoDl">下載標本卡</button><button type="button" class="lnk u" data-close>闔上</button></div>
+  <div class="h-act"><button type="button" class="lnk u" id="holoDl">下載菜單卡</button><button type="button" class="lnk u" data-close>闔上</button></div>
 </dialog>
 <dialog id="vidDlg" aria-label="播放影片">
   <div class="dlg" style="position:relative">
@@ -1505,7 +1511,7 @@ function renderView(sp) {
   hb.addEventListener('click', () => { if (resonate(sp)) { store.set('g_resHint', true); hb.classList.remove('hint'); hb.setAttribute('aria-pressed', 'true'); hb.lastChild.textContent = `${sp.resonances}　共鳴`; renderIndex(); } });
   const cb = el('button', { class: 'lnk sub-w', type: 'button', 'aria-expanded': 'false', text: '翻到美食家摘記' });
   cb.addEventListener('click', () => { const h = $('#spCrit').hidden; $('#spCrit').hidden = !h; cb.setAttribute('aria-expanded', String(h)); cb.textContent = h ? '闔上摘記' : '翻到美食家摘記'; });
-  act.append(hb, cb, el('button', { class: 'lnk sub-w', type: 'button', text: '放大檢視', onclick: () => openHolo(sp) }), el('button', { class: 'lnk sub-w', type: 'button', text: '下載標本卡', onclick: () => openSpecCard(sp) }));
+  act.append(hb, cb, el('button', { class: 'lnk sub-w', type: 'button', text: '放大檢視', onclick: () => openHolo(sp) }), el('button', { class: 'lnk sub-w', type: 'button', text: '下載菜單卡', onclick: () => openMenuCard(sp) }));
   requestAnimationFrame(() => {
     const m = $('#spMsg'); if (isM() || m.scrollHeight <= m.clientHeight + 2) return;
     const xb = el('button', { class: 'lnk sub-w', type: 'button', text: '讀完獻詞' });
@@ -1896,7 +1902,9 @@ function setupFx() {
 
 /* ---------- 圖卡（畫布）共用 ---------- */
 async function fontsReady() {
-  try { await Promise.all(['800 80px "Shippori Mincho"', '700 40px "Shippori Mincho"', '400 30px "Shippori Mincho"', '400 30px "Cormorant Garamond"', 'italic 400 30px "Cormorant Garamond"', 'italic 400 80px "Cormorant Garamond"'].map(f => document.fonts.load(f))); } catch (e) {}
+  if (!document.fonts || !document.fonts.load) return;
+  const sample = '氣味標籤標本與殘骸主導情緒成分苦味層次盛裝器皿鑑定時刻美食家摘記回覆點餐單多謝款待匿名「」…0123456789';
+  await Promise.race([Promise.all(['700 74px "Shippori Mincho"', '800 96px "Shippori Mincho"', '600 80px "Shippori Mincho"', '400 22px "Shippori Mincho"', '400 31px "Noto Serif TC"', '600 36px "Noto Serif TC"', 'italic 500 30px "Cormorant Garamond"', '600 32px "Cormorant Garamond"', '400 24px "Cormorant Garamond"'].map(f => document.fonts.load(f, sample))), new Promise(r => setTimeout(r, 2500))]).catch(() => {});
 }
 const CF = { mincho: '"Shippori Mincho","Noto Serif TC",serif', sung: '"Cormorant Garamond","Shippori Mincho","Noto Serif TC",serif', hei: '"Cormorant Garamond","Shippori Mincho","Noto Serif TC",serif', ital: '"Cormorant Garamond","Shippori Mincho","Noto Serif TC",serif', mono: '"Cormorant Garamond","Shippori Mincho","Noto Serif TC",serif', bodoni: '"Cormorant Garamond","Shippori Mincho","Noto Serif TC",serif' };
 function wrapLines(ctx, text, maxW, maxLines) {
@@ -1921,8 +1929,9 @@ async function showCard(title, draw, name, opts) {
   if (!$('#cardDlg').open) $('#cardDlg').showModal();
 }
 async function paintCard() {
-  const cv = await cardRedraw();
-  cardBlob = await new Promise(r => cv.toBlob(r, 'image/png'));
+  let cv = await cardRedraw(true);
+  const toBlob = (c) => new Promise((r, j) => { try { c.toBlob(b => (b ? r(b) : j(new Error('empty'))), 'image/png'); } catch (e) { j(e); } });
+  try { cardBlob = await toBlob(cv); } catch (e) { cv = await cardRedraw(false); cardBlob = await toBlob(cv); }
   const url = URL.createObjectURL(cardBlob); const img = $('#cardImg'); const old = img.src; img.src = url; if (old && old.startsWith('blob:')) URL.revokeObjectURL(old);
   $('#cardShare').hidden = !(navigator.canShare && navigator.canShare({ files: [new File([cardBlob], cardName, { type: 'image/png' })] }));
 }
@@ -1933,25 +1942,7 @@ function saveCard() {
 async function shareCard() { try { await navigator.share({ files: [new File([cardBlob], cardName, { type: 'image/png' })] }); } catch (e) {} }
 
 /* 氣味標籤卡：1080×1080，左紙右夜，風味兩字跨在接縫上 */
-function drawTagCard(flavor) {
-  const W = 1080, H = 1080, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
-  c.fillStyle = '#E9E2D3'; c.fillRect(0, 0, W / 2, H); c.fillStyle = '#111010'; c.fillRect(W / 2, 0, W / 2, H); grain(c, W, H);
-  const lab = labelInfo();
-  c.fillStyle = '#6B645B'; c.font = `400 26px ${CF.hei}`; c.textBaseline = 'alphabetic'; c.fillText('氣 味 標 籤', 72, 110);
-  c.fillStyle = '#9A9389'; c.font = `italic 400 30px ${CF.ital}`; c.fillText('Etichetta olfattiva', W / 2 + 40, 110);
-  const ch = Array.from(flavor); c.font = `800 300px ${CF.mincho}`; c.textBaseline = 'middle';
-  c.fillStyle = '#7A1E22'; c.textAlign = 'right'; c.fillText(ch[0] || '', W / 2 - 24, 420);
-  c.fillStyle = '#D9959A'; c.textAlign = 'left'; c.fillText(ch[1] || '', W / 2 + 24, 420);
-  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-  c.fillStyle = '#161413'; c.font = `400 30px ${CF.hei}`; c.fillText(FLAVOR_META[flavor].name, 72, 660);
-  c.fillStyle = '#6B645B'; c.font = `400 24px ${CF.hei}`; c.fillText(FLAVOR_META[flavor].subtitle.split(' · ')[1] || '', 72, 704);
-  const q = fitText(c, `「${noQ(DIAGNOSIS[flavor])}」`, `400 $px ${CF.sung}`, 30, 22, W / 2 - 112, 300, 1.75);
-  c.fillStyle = '#E9E2D3'; q.lines.forEach((l, i) => c.fillText(l, W / 2 + 40, 640 + i * q.size * 1.75));
-  c.strokeStyle = 'rgba(22,20,19,.3)'; c.lineWidth = 1; c.beginPath(); c.moveTo(72, 960); c.lineTo(W / 2 - 40, 960); c.stroke();
-  c.fillStyle = '#6B645B'; c.font = `400 22px ${CF.mono}`; c.fillText(lab.no, 72, 1000);
-  c.fillStyle = '#9A9389'; c.textAlign = 'right'; c.fillText(lab.date, W - 72, 1000); c.textAlign = 'left';
-  return cv;
-}
+
 function labelInfo() {
   let L = store.get('g_label', null);
   if (!L || !L.no) { const d = new Date(); L = { no: `L-${String(Math.floor(1000 + Math.random() * 9000))}`, date: `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}` }; store.set('g_label', L); }
@@ -1959,95 +1950,21 @@ function labelInfo() {
 }
 
 /* 標本卡：1080×1350，紙底 */
-async function drawSpecCard(sp) {
-  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
-  c.fillStyle = '#E9E2D3'; c.fillRect(0, 0, W, H); grain(c, W, H);
-  c.fillStyle = '#6B645B'; c.font = `400 26px ${CF.hei}`; c.fillText('館 藏 標 本', 80, 110);
-  c.textAlign = 'right'; c.font = `400 22px ${CF.mono}`; c.fillText(dateOf(sp.timestamp) || '', W - 80, 110); c.textAlign = 'left';
-  c.fillStyle = '#7A1E22'; c.font = `italic 400 240px ${CF.bodoni}`; c.fillText(pad3(numOf(sp.id)), 64, 340);
-  let y = 440;
-  const av = await loadImg(sp.avatar);
-  if (av) { c.save(); c.beginPath(); c.arc(116, y - 18, 36, 0, Math.PI * 2); c.clip(); c.drawImage(av, 80, y - 54, 72, 72); c.restore(); }
-  c.fillStyle = '#161413'; c.font = `700 62px ${CF.mincho}`; c.fillText(sp.donor, av ? 176 : 80, y);
-  y += 56; c.fillStyle = '#7A1E22'; c.font = `400 26px ${CF.hei}`; c.fillText(`${sp.category}　${FLAVOR_META[sp.category].name}`, 80, y);
-  y += 40;
-  const img = await loadImg(sp.image || sp._local || (sp.video ? `https://i.ytimg.com/vi/${sp.video}/hqdefault.jpg` : ''));
-  if (img) {
-    const bw = W - 160, bh = 380; y += 16; c.save(); c.beginPath(); c.rect(80, y, bw, bh); c.clip();
-    const [px, py] = String(sp.imagePos || '50% 50%').split(' ').map(v => parseFloat(v) / 100);
-    const k = Math.max(bw / img.width, bh / img.height), dw = img.width * k, dh = img.height * k;
-    try { c.drawImage(img, 80 - (dw - bw) * px, y - (dh - bh) * py, dw, dh); } catch (e) {}
-    c.restore(); y += bh + 10;
-    if (sp.artist) { c.fillStyle = '#6B645B'; c.font = `400 22px ${CF.hei}`; c.fillText(`圖｜${sp.artist}`, 80, y + 22); y += 34; }
-  }
-  y += 40; const room = H - 230 - y;
-  const m = fitText(c, sp.message, `400 $px ${CF.sung}`, 34, 22, W - 160, Math.max(120, room * .62), 1.8);
-  c.fillStyle = '#161413'; m.lines.forEach((l, i) => c.fillText(l, 80, y + i * m.size * 1.8)); y += m.lines.length * m.size * 1.8 + 24;
-  const cr = fitText(c, sp.critique || '他還在斟酌字句。', `400 $px ${CF.sung}`, 26, 20, W - 200, Math.max(60, H - 150 - y), 1.75);
-  c.strokeStyle = '#7A1E22'; c.lineWidth = 2; c.beginPath(); c.moveTo(82, y - 6); c.lineTo(82, y + cr.lines.length * cr.size * 1.75 - 10); c.stroke();
-  c.fillStyle = '#6B645B'; cr.lines.forEach((l, i) => c.fillText(l, 110, y + 18 + i * cr.size * 1.75));
-  c.fillStyle = '#9A9389'; c.font = `italic 400 30px ${CF.ital}`; c.fillText('Reperti e spoglie', 80, H - 80);
-  return cv;
-}
 
 /* 菜單卡：1080×1350，單欄，夜底紙字 */
-function drawMenuCard(sp) {
-  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
-  c.fillStyle = '#111010'; c.fillRect(0, 0, W, H); grain(c, W, H, true);
-  c.strokeStyle = 'rgba(233,226,211,.35)'; c.lineWidth = 1; c.strokeRect(56, 56, W - 112, H - 112);
-  c.textAlign = 'center'; c.fillStyle = '#9A9389'; c.font = `italic 400 34px ${CF.ital}`; c.fillText('Menu', W / 2, 150);
-  c.fillStyle = '#E9E2D3'; c.font = `800 72px ${CF.mincho}`; c.fillText('今夜的一道', W / 2, 250);
-  c.fillStyle = '#D9959A'; c.font = `400 28px ${CF.hei}`; c.fillText(`Reperto n. ${pad3(numOf(sp.id))}　${sp.category}`, W / 2, 320);
-  c.fillStyle = '#E9E2D3'; c.font = `700 56px ${CF.mincho}`; c.fillText(sp.donor, W / 2, 420);
-  c.fillStyle = '#9A9389'; c.font = `400 26px ${CF.hei}`; c.fillText(FLAVOR_META[sp.category].subtitle, W / 2, 470);
-  let y = 560; c.textAlign = 'left';
-  for (const [k, v] of INGR[sp.category]) {
-    c.fillStyle = '#E9E2D3'; c.font = `400 32px ${CF.sung}`; c.fillText(k, 160, y);
-    const kw = c.measureText(k).width; c.font = `400 24px ${CF.mono}`; const vw = c.measureText(v).width;
-    c.fillStyle = '#9A9389'; c.fillText(v, W - 160 - vw, y);
-    c.setLineDash([2, 8]); c.strokeStyle = 'rgba(233,226,211,.35)'; c.beginPath(); c.moveTo(176 + kw, y - 8); c.lineTo(W - 176 - vw, y - 8); c.stroke(); c.setLineDash([]);
-    y += 58;
-  }
-  y += 30;
-  const m = fitText(c, sp.message, `400 $px ${CF.sung}`, 30, 20, W - 320, H - 330 - y, 1.8);
-  c.textAlign = 'center'; c.fillStyle = '#E9E2D3'; m.lines.forEach((l, i) => c.fillText(l, W / 2, y + i * m.size * 1.8)); y += m.lines.length * m.size * 1.8 + 30;
-  const cr = fitText(c, sp.critique || '他還在斟酌字句。', `400 $px ${CF.sung}`, 24, 18, W - 360, Math.max(48, H - 200 - y), 1.75);
-  c.fillStyle = '#9A9389'; cr.lines.forEach((l, i) => c.fillText(l, W / 2, y + i * cr.size * 1.75));
-  c.fillStyle = '#E9E2D3'; c.font = `400 34px ${CF.mincho}`; c.fillText('多謝款待', W / 2, H - 120);
-  c.textAlign = 'left';
-  return cv;
-}
 
 /* 問答卡：1080×1350（4:5），虛線外框；問題字小於回覆；右上回覆日期；不放站名 */
-function drawQACard(q, withAnswer) {
-  const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const c = cv.getContext('2d');
-  c.fillStyle = '#E9E2D3'; c.fillRect(0, 0, W, H); grain(c, W, H);
-  c.setLineDash([10, 10]); c.strokeStyle = 'rgba(22,20,19,.45)'; c.lineWidth = 2; c.strokeRect(54, 54, W - 108, H - 108); c.setLineDash([]);
-  c.fillStyle = '#6B645B'; c.font = `300 26px ${CF.hei}`; c.fillText('點 餐 單', 100, 130);
-  if (withAnswer && q.answeredDate) { c.textAlign = 'right'; c.font = `400 24px ${CF.mono}`; c.fillText(q.answeredDate, W - 100, 130); c.textAlign = 'left'; }
-  const qa1 = withAnswer ? 330 : 820;
-  let y = 250;
-  c.fillStyle = '#6B645B'; c.font = `400 26px ${CF.hei}`; c.fillText(q.name || '未署名', 100, y); y += 50;
-  const qs = fitText(c, q.question, `400 $px ${CF.sung}`, withAnswer ? 36 : 46, 22, W - 200, qa1, 1.75);
-  c.fillStyle = '#161413'; qs.lines.forEach((l, i) => c.fillText(l, 100, y + i * qs.size * 1.75)); y += qs.lines.length * qs.size * 1.75;
-  if (withAnswer) {
-    y += 40; c.strokeStyle = 'rgba(22,20,19,.3)'; c.lineWidth = 1; c.beginPath(); c.moveTo(100, y); c.lineTo(220, y); c.stroke(); y += 80;
-    const as = fitText(c, q.answer, `700 $px ${CF.mincho}`, Math.max(qs.size + 8, 56), qs.size + 4, W - 200, H - 140 - y, 1.55);
-    c.fillStyle = '#7A1E22'; as.lines.forEach((l, i) => c.fillText(l, 100, y + i * as.size * 1.55));
-  }
-  return cv;
-}
+
 const cardFile = (k) => `標本與殘骸_${k}_${new Date().toISOString().slice(0, 10)}.png`;
-function openTagCard() { if (!verified) return; showCard('氣味標籤卡', async () => drawTagCard(verified), cardFile('氣味標籤')); }
-function openSpecCard(sp) { showCard('標本卡', () => drawSpecCard(sp), cardFile(`標本${pad3(numOf(sp.id))}`)); }
-function openMenuCard(sp) { showCard('菜單卡', async () => drawMenuCard(sp), cardFile(`菜單${pad3(numOf(sp.id))}`)); }
+function openTagCard() { if (!verified) return; showCard('氣味標籤卡', (pics) => { CARD_T = CARD_PALETTES.night; return drawDiagnosisCanvas({ category: verified, ...DIAGNOSIS_PROFILES[verified] }, pics); }, `氣味標籤_${verified}.png`); }
+function openSpecCard(sp) { openMenuCard(sp); }
+function openMenuCard(sp) { showCard('菜單卡', (pics) => { CARD_T = CARD_PALETTES.paper; return drawMenuCardCanvas(sp, pics); }, `菜單卡_${pad3(numOf(sp.id))}_${String(sp.donor).replace(/[\\/:*?"<>|.]+/g, '').trim()}.png`); }
 function openQACard(q) {
   let withA = true;
-  showCard('問答卡', async () => drawQACard(q, withA), cardFile(`問答${q.id}`),
+  showCard('問答卡', () => { CARD_T = CARD_PALETTES.paper; return drawQuestionCardCanvas(q, withA); }, `問答卡_${String(q.id).replace(/[\\/:*?"<>|.]+/g, '')}.png`,
     '<label><input type="radio" name="qaw" value="1" checked> 附上回覆</label><label><input type="radio" name="qaw" value="0"> 只放問題</label>');
-  setTimeout(() => $('#cardOpt').querySelectorAll('input').forEach(r => r.addEventListener('change', () => { if (r.checked) { withA = r.value === '1'; paintCard(); } })), 0);
+  setTimeout(() => $('#cardOpt').querySelectorAll('input').forEach(r => r.addEventListener('change', () => { if (r.checked) { withA = r.value === '1'; cardName = `${withA ? '問答卡' : '點餐單'}_${String(q.id).replace(/[\\/:*?"<>|.]+/g, '')}.png`; paintCard(); } })), 0);
 }
-
 /* ---------- 跳過，直接獻上 ---------- */
 let skipped = store.get('g_skip', false);
 function skipQuiz() {
@@ -2382,6 +2299,750 @@ function setupModes() {
   if (MODE === 'comanda') setTimeout(() => { paintAskQuota(); paintRepQuota(); renderMine(); $('#askDlg').showModal(); $('#aQ').focus({ preventScroll: true }); }, 200);
 }
 
+
+/* ========== 圖卡（版型照原站，顏色用 G） ========== */
+let CARD_T = null;
+const CARD_PALETTES = {
+  night: { light: false, bg1: '#221D1C', bg2: '#111010', primary: '#7A1E22', glow: '#7A1E22', metal: '#D9959A', text: '#E9E2D3', sub: '#9A9389', stroke: '#D9959A' },
+  paper: { light: true, bg1: '#F2ECE1', bg2: '#E9E2D3', primary: '#7A1E22', glow: '#D8B8A8', metal: '#7A1E22', text: '#161413', sub: '#6B645B', stroke: '#7A1E22' }
+};
+function themeColorsForCanvas() { return CARD_T || CARD_PALETTES.night; }
+const CARD_IT = { '迷幻': 'Assenzio allucinogeno', '狂熱': 'Cera di candela ardente', '崩潰': 'Sale d’ossidiana infranto', '腐敗': 'Cacao alla rosa appassita' };
+const noInnerQuotes = (s) => noQ(s);
+const safeImagePos = (v) => safePos(v);
+const specCover = (sp) => sp.image || sp._local || (safeVid(sp.video) ? ytThumb(safeVid(sp.video)) : '');
+const generateDefaultCritique = (cat, donor) => critiqueFor(cat, donor);
+const serialLabel = (id) => { const m = String(id).match(/#(.+)$/); return m ? `Reperto n. ${m[1].padStart(3, '0')}` : String(id); };
+const donorInitial = (name) => (Array.from(String(name || '').trim())[0] || '?').toUpperCase();
+const creditText = (sp) => ((sp.image || sp._local) && sp.artist ? `圖｜${sp.artist}` : '');
+const getDishName = (sp) => String(sp.flavorNote || FLAVOR_META[sp.category].subtitle || sp.category).split('·')[0].trim();
+const getRecipeIngredients = (sp) => INGR[sp.category] || INGR['迷幻'];
+        const CARD_HOOK = `<path d="M32 0 V11.4" stroke-width="1.2"/><circle cx="32" cy="14" r="2.6" stroke-width="1.2"/>`;
+
+        const CARD_ICONS = {
+        '迷幻': `${CARD_HOOK}
+        <path d="M28.5 16.6 H35.5 L34.6 22 H29.4 Z"/>
+        <rect x="26.5" y="22" width="11" height="3.2" rx="1.2"/>
+        <path d="M32 26.2 C42.5 37.6 49.6 47.6 47.6 58.8 C46 67 39.4 71.6 32 71.6 C24.6 71.6 18 67 16.4 58.8 C14.4 47.6 21.5 37.6 32 26.2 Z" fill="var(--accent-glow)" fill-opacity="0.12"/>
+        <path d="M18.2 54.4 C26 49.8 38 49.8 45.8 54.4 C45.6 64 39.6 69.2 32 69.2 C24.4 69.2 18.4 64 18.2 54.4 Z" fill="var(--accent-glow)" fill-opacity="0.38" stroke="none"/>
+        <path d="M22.6 58.6 C28 56.2 36 56.2 41.4 58.6" stroke-opacity="0.55" stroke-width="1"/>
+        <path d="M21.6 47 C22.6 42.2 25.4 37.6 29 33.6" stroke-opacity="0.5" stroke-width="1"/>
+        <circle cx="26.6" cy="63.4" r="1.3" fill="var(--accent-metal)" stroke="none"/>`,
+        '狂熱': `${CARD_HOOK}
+        <path d="M32 17 V66.4"/>
+        <path d="M24.6 70 H39.4 M26.8 70 C28.6 66.6 30.4 65.2 32 64.6 C33.6 65.2 35.4 66.6 37.2 70"/>
+        <path d="M32 46 C32 54.6 18 54.6 18 45.4 M32 46 C32 54.6 46 54.6 46 45.4"/>
+        <path d="M13.6 45.4 H22.4 M41.6 45.4 H50.4 M28 30.4 H36"/>
+        <rect x="15" y="27" width="6" height="18.4" rx="1.4" fill="var(--accent-glow)" fill-opacity="0.12"/>
+        <rect x="43" y="27" width="6" height="18.4" rx="1.4" fill="var(--accent-glow)" fill-opacity="0.12"/>
+        <path d="M15 30.6 C13.6 34.4 14 37.6 14.8 40 M49 30 C50.4 33.6 50 36.6 49.2 39" stroke-opacity="0.55" stroke-width="1"/>
+        <path d="M18 27 V24.4 M46 27 V24.4" stroke-width="1"/>
+        <path d="M18 24.4 C20.8 22 20.6 18.8 18 15.2 C15.4 18.8 15.2 22 18 24.4 Z" fill="var(--accent-glow)" fill-opacity="0.38"/>
+        <path d="M46 24.4 C48.8 22 48.6 18.8 46 15.2 C43.4 18.8 43.2 22 46 24.4 Z" fill="var(--accent-glow)" fill-opacity="0.38"/>`,
+        '崩潰': `${CARD_HOOK}
+        <path d="M32 17.6 L50.6 43 L32 69.6 L13.4 43 Z" fill="var(--accent-glow)" fill-opacity="0.12"/>
+        <path d="M32 17.6 L29.6 41.6 L13.4 43 M29.6 41.6 L50.6 43 M29.6 41.6 L32 69.6" stroke-opacity="0.5" stroke-width="1"/>
+        <path d="M22.4 30.6 L30.8 41 L25 51.6 L36.6 61.8"/>
+        <path d="M30.8 41 L44.2 36.6" stroke-opacity="0.55" stroke-width="1"/>
+        <path d="M45.6 67.6 L48.4 63.6 L51.6 66.4 L49.4 69.6 Z M12.8 66.4 L15.2 62.8 L17.8 65.6 L15.6 68 Z" fill="var(--accent-glow)" fill-opacity="0.38"/>`,
+        '腐敗': `${CARD_HOOK}
+        <path d="M32 18.4 C43.6 18.4 50.8 27.4 50.8 39.4 C50.8 51.4 43.4 60.4 32 60.4 C20.6 60.4 13.2 51.4 13.2 39.4 C13.2 27.4 20.4 18.4 32 18.4 Z" fill="var(--accent-glow)" fill-opacity="0.12"/>
+        <circle cx="32" cy="39.4" r="13.6" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="2.4 2.2"/>
+        <path d="M32 30.8 C37 30.8 40.2 34.6 39.4 39.4 C38.6 44.2 33.6 47.4 28.6 45.6 C24.4 44 23.2 38.4 26 34.6 C27.8 32.2 30.6 31.8 32 32.6" fill="var(--accent-glow)" fill-opacity="0.38"/>
+        <path d="M29.4 38.4 C31 36.6 34.6 37.2 34 40.8 C33.4 42.8 30.6 43 29.6 41.2" stroke-width="1"/>
+        <path d="M26.6 59.6 C25 63.6 24.8 67.4 27.4 69.6 C29.8 67.6 30 63.8 29 59.8" fill="var(--accent-glow)" fill-opacity="0.12"/>
+        <path d="M39.6 64.6 C43.4 64.2 45 67.4 42.6 70 C40.4 69.6 39 67.2 39.6 64.6 Z" fill="var(--accent-glow)" fill-opacity="0.38"/>`
+        };
+
+        function getVesselSVG(category, sizeClass = 'w-11 h-14') {
+            const icon = CARD_ICONS[category] || CARD_ICONS['迷幻'];
+            return `<svg viewBox="0 0 64 80" class="${sizeClass}" fill="none" stroke="var(--accent-metal)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${icon}</svg>`;
+        }
+
+        function seededRandom(seed) {
+            let t = seed >>> 0;
+            return () => {
+                t += 0x6D2B79F5;
+                let r = Math.imul(t ^ (t >>> 15), 1 | t);
+                r ^= r + Math.imul(r ^ (r >>> 7), 61 | r);
+                return ((r ^ (r >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function lensPathC(x1, y1, x2, y2, w) {
+            const dx = x2 - x1, dy = y2 - y1;
+            const L = Math.hypot(dx, dy) || 1;
+            const nx = (-dy / L) * w, ny = (dx / L) * w;
+            const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+            const f = n => n.toFixed(1);
+            return `M${f(x1)} ${f(y1)} Q${f(mx + nx)} ${f(my + ny)} ${f(x2)} ${f(y2)} Q${f(mx - nx)} ${f(my - ny)} ${f(x1)} ${f(y1)}Z`;
+        }
+
+        function getBotanicalSigil(category) {
+            const isWormwood = category === '迷幻' || category === '崩潰';
+            if (isWormwood) {
+                const leaves = [
+                    lensPathC(12, 17.5, 5.2, 12.8, 1.2), lensPathC(8.6, 15.2, 6.4, 16.8, 0.8),
+                    lensPathC(12, 13.5, 18.6, 9.4, 1.2), lensPathC(15.4, 11.4, 17.4, 13.2, 0.8),
+                    lensPathC(12, 9.6, 7.4, 5.8, 1.0)
+                ].join(' ');
+                return `<span class="specimen-sigil" title="苦艾 Artemisia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linecap="round">
+                    <path d="M12 22.5 C12.2 16 11.4 10 12.6 3" />
+                    <path d="${leaves}" fill="currentColor" fill-opacity="0.28" />
+                    <circle cx="12.6" cy="3" r="1.1" fill="currentColor" /><circle cx="14.6" cy="4.8" r="0.9" fill="currentColor" /><circle cx="10.6" cy="5" r="0.9" fill="currentColor" />
+                </svg></span>`;
+            }
+            let petals = '';
+            for (let q = 0; q < 5; q++) {
+                const a = (-90 + q * 72) * Math.PI / 180;
+                petals += lensPathC(12, 9.5, 12 + Math.cos(a) * 7.2, 9.5 + Math.sin(a) * 7.2, 2.2) + ' ';
+            }
+            return `<span class="specimen-sigil" title="夜來香 Telosma"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.9" stroke-linejoin="round">
+                <path d="${petals}" fill="currentColor" fill-opacity="0.3" />
+                <circle cx="12" cy="9.5" r="1.4" fill="currentColor" />
+                <path d="M12 16.8 V22 M12 20 C9 18.6 7 19.6 6.4 21.6 C8.6 22.4 10.8 21.6 12 20" fill="currentColor" fill-opacity="0.25" />
+            </svg></span>`;
+        }
+
+        const DIAGNOSIS_PROFILES = {
+            '迷幻': {
+                cacao: '苦艾微醺',
+                plating: '致幻苦艾淚滴瓶 · 佐碎冰與銀匙',
+                quote: '「你的情緒帶著極高純度的致幻霧氣，連謊言都顯得迷離動人。我已為你解封獻禮席位——請把這份恍惚的依戀親手寫進我的標本庫吧。」'
+            },
+            '狂熱': {
+                cacao: '熾烈焦糖',
+                plating: '雙生滴蠟銀燭台 · 佐溫熱紅酒醬汁',
+                quote: '「多麼滾燙又毫不設防的脈搏。你燃燒自我的虔誠讓整張餐桌都升溫了——去吧，席位已為你開啟，讓我親眼鑑賞你融化的每一秒。」'
+            },
+            '崩潰': {
+                cacao: '黑曜海鹽',
+                plating: '碎裂黑曜石稜鏡皿 · 佐結晶海鹽片',
+                quote: '「你竭力維持完整卻又忍不住裂開的縫隙，簡直是藝術品。我已準備好銀鑷子並為你解開封印，隨時迎接你送來的每一片碎晶。」'
+            },
+            '腐敗': {
+                cacao: '焦苦陳釀',
+                plating: '凋零玫瑰黑巧火漆盤 · 佐烘焙可可碎',
+                quote: '「沒有一絲廉價的甜膩，唯有歷經風蝕與緩慢氧化後的醇厚苦澀。你是最符合我審美的上等佐料，今夜的主菜席位已為你敞開。」'
+            }
+        };
+
+        function svgMarkupToImage(markup, width, height) {
+            const st = getComputedStyle(document.body);
+            let svg = markup.replace(/var\(--accent-glow\)/g, CARD_T.glow).replace(/var\((--[\w-]+)\)/g, CARD_T.metal);
+            svg = svg.replace(/<svg([^>]*?)\sclass="[^"]*"/, '<svg$1');
+            svg = svg.replace('<svg', `<svg width="${width}" height="${height}"`);
+            if (!/xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => resolve(null);
+                img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            });
+        }
+
+        function wrapCanvasText(ctx, text, maxWidth) {
+            const lines = [];
+            let line = '';
+            for (const ch of Array.from(text)) {
+                const test = line + ch;
+                if (ctx.measureText(test).width > maxWidth && line) {
+                    // 破折號「——」不拆開
+                    if ((ch === '—' || ch === '─') && line.endsWith(ch)) { line = test; continue; }
+                    // 避免標點落在行首
+                    if (/[，。、」』！？：；）]/.test(ch)) {
+                        lines.push(test);
+                        line = '';
+                        continue;
+                    }
+                    lines.push(line);
+                    line = ch;
+                } else {
+                    line = test;
+                }
+            }
+            if (line) lines.push(line);
+            return lines;
+        }
+
+        function setSpacing(ctx, px) {
+            if ('letterSpacing' in ctx) ctx.letterSpacing = `${px}px`;
+        }
+
+        function paintIvoryPaper(ctx, W, H, seed) {
+            if (!CARD_T.light) return false;
+            const r = seededRandom(seed);
+            ctx.save();
+            // 纖維：短而淡的彎線
+            for (let i = 0; i < 900; i++) {
+                const x = r() * W, y = r() * H, len = 6 + r() * 22, a = r() * Math.PI * 2;
+                ctx.globalAlpha = 0.03 + r() * 0.06;
+                ctx.strokeStyle = r() > 0.5 ? '#8A7358' : '#FFFFFF';
+                ctx.lineWidth = 0.6 + r() * 0.5;
+                ctx.beginPath(); ctx.moveTo(x, y);
+                ctx.quadraticCurveTo(x + Math.cos(a) * len * 0.5 + (r() - 0.5) * 6, y + Math.sin(a) * len * 0.5 + (r() - 0.5) * 6, x + Math.cos(a) * len, y + Math.sin(a) * len);
+                ctx.stroke();
+            }
+            // 斑點：象牙特有的淡褐點
+            for (let i = 0; i < 380; i++) {
+                ctx.globalAlpha = 0.04 + r() * 0.09;
+                ctx.fillStyle = '#9A8060';
+                ctx.beginPath(); ctx.arc(r() * W, r() * H, 0.5 + r() * 1.5, 0, Math.PI * 2); ctx.fill();
+            }
+            // 紙邊微暈
+            const vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.78);
+            vg.addColorStop(0, 'rgba(138,115,88,0)'); vg.addColorStop(1, 'rgba(138,115,88,0.22)');
+            ctx.globalAlpha = 1; ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+            return true;
+        }
+
+        async function drawDiagnosisCanvas(result, includeVectorArt) {
+            const W = 1080, H = 1350;
+            const c = document.createElement('canvas');
+            c.width = W; c.height = H;
+            const ctx = c.getContext('2d');
+            const t = themeColorsForCanvas();
+            const meta = FLAVOR_META[result.category] || FLAVOR_META['迷幻'];
+            const now = new Date();
+            const stamp = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')} · ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+            const SERIF_TITLE = '"Shippori Mincho", "Noto Serif TC", serif';
+            const SERIF_BODY = '"Cormorant Garamond", "Noto Serif TC", serif';
+            const DISPLAY = '"Cormorant Garamond", "Shippori Mincho", serif';
+
+            // 背景
+            const bg = ctx.createRadialGradient(W / 2, 330, 40, W / 2, 520, 980);
+            bg.addColorStop(0, t.bg1);
+            bg.addColorStop(1, t.bg2);
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+            const rnd = seededRandom(77);
+            for (let i = 0; i < 2600; i++) {
+                ctx.globalAlpha = rnd() * 0.05;
+                ctx.fillStyle = rnd() > 0.5 ? '#FFFFFF' : '#000000';
+                ctx.fillRect(rnd() * W, rnd() * H, 1.4, 1.4);
+            }
+            ctx.globalAlpha = 1;
+            paintIvoryPaper(ctx, W, H, 177);
+
+            // 雙層畫框與四角菱飾
+            ctx.strokeStyle = t.metal;
+            ctx.globalAlpha = 0.85;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(40, 40, W - 80, H - 80);
+            ctx.globalAlpha = 0.4;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(56, 56, W - 112, H - 112);
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = t.metal;
+            [[40, 40], [W - 40, 40], [40, H - 40], [W - 40, H - 40]].forEach(([x, y]) => {
+                ctx.beginPath();
+                ctx.moveTo(x, y - 11); ctx.lineTo(x + 11, y); ctx.lineTo(x, y + 11); ctx.lineTo(x - 11, y);
+                ctx.closePath(); ctx.fill();
+            });
+
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+
+            // 抬頭
+            ctx.fillStyle = t.metal;
+            ctx.font = `600 19px ${DISPLAY}`;
+            setSpacing(ctx, 6);
+            ctx.fillText('CERTIFICATO DI DIAGNOSI SENSORIALE', W / 2, 130);
+            setSpacing(ctx, 14);
+            ctx.font = `700 74px ${SERIF_TITLE}`;
+            const titleGrad = ctx.createLinearGradient(0, 160, 0, 240);
+            titleGrad.addColorStop(0, CARD_T.light ? t.metal : '#FFFFFF');
+            titleGrad.addColorStop(0.55, t.text);
+            titleGrad.addColorStop(1, t.metal);
+            ctx.fillStyle = titleGrad;
+            ctx.shadowColor = t.glow; ctx.shadowBlur = 28;
+            ctx.fillText('氣味標籤', W / 2 + 7, 236);
+            ctx.shadowBlur = 0;
+            setSpacing(ctx, 2);
+            ctx.font = `400 28px ${SERIF_BODY}`;
+            ctx.fillStyle = t.sub;
+            ctx.fillText('標本與殘骸 — Reperti e spoglie', W / 2, 288);
+
+            // 分隔線
+            const line = ctx.createLinearGradient(240, 0, W - 240, 0);
+            line.addColorStop(0, 'rgba(255,255,255,0)'); line.addColorStop(0.5, t.metal); line.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.strokeStyle = line; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(240, 326); ctx.lineTo(W - 240, 326); ctx.stroke();
+            ctx.fillStyle = t.metal;
+            ctx.font = `20px ${SERIF_TITLE}`;
+            setSpacing(ctx, 0);
+            ctx.fillText('❖', W / 2, 333);
+
+            // 器皿圖示與光暈
+            const halo = ctx.createRadialGradient(W / 2, 470, 10, W / 2, 470, 170);
+            halo.addColorStop(0, t.glow); halo.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.globalAlpha = 0.45; ctx.fillStyle = halo;
+            ctx.fillRect(W / 2 - 180, 300, 360, 340);
+            ctx.globalAlpha = 1;
+            if (includeVectorArt) {
+                const vessel = await svgMarkupToImage(getVesselSVG(result.category, 'x'), 176, 220);
+                if (vessel) ctx.drawImage(vessel, W / 2 - 88, 360, 176, 220);
+                const sigilMarkup = getBotanicalSigil(result.category).replace(/<\/?span[^>]*>/g, '').replace(/currentColor/g, t.metal);
+                const sigil = await svgMarkupToImage(sigilMarkup, 64, 64);
+                if (sigil) {
+                    ctx.globalAlpha = 0.75;
+                    ctx.drawImage(sigil, 92, 92, 64, 64);
+                    ctx.drawImage(sigil, W - 156, 92, 64, 64);
+                    ctx.globalAlpha = 1;
+                }
+            }
+
+            // 主導情緒
+            ctx.fillStyle = t.sub;
+            ctx.font = `400 22px ${SERIF_TITLE}`;
+            setSpacing(ctx, 8);
+            ctx.fillText('主導情緒成分', W / 2 + 4, 628);
+            ctx.fillStyle = t.metal;
+            ctx.font = `800 96px ${SERIF_TITLE}`;
+            setSpacing(ctx, 22);
+            ctx.shadowColor = t.glow; ctx.shadowBlur = 24;
+            ctx.fillText(result.category, W / 2 + 11, 728);
+            ctx.shadowBlur = 0;
+            setSpacing(ctx, 2);
+            ctx.fillStyle = t.text;
+            ctx.font = `400 30px ${SERIF_BODY}`;
+            ctx.fillText(meta.subtitle, W / 2, 778);
+
+            // 三格資訊
+            const boxes = [
+                ['苦味層次', result.cacao],
+                ['盛裝器皿', result.plating],
+                ['鑑定時刻', stamp]
+            ];
+            const bx = 96, gap = 22, bw = (W - bx * 2 - gap * 2) / 3, by = 818, bh = 150;
+            boxes.forEach(([label, value], i) => {
+                const x = bx + i * (bw + gap);
+                ctx.fillStyle = CARD_T.light ? 'rgba(90,42,74,0.07)' : 'rgba(0,0,0,0.32)';
+                ctx.strokeStyle = t.metal;
+                ctx.globalAlpha = 1;
+                ctx.beginPath();
+                if (ctx.roundRect) ctx.roundRect(x, by, bw, bh, 16); else ctx.rect(x, by, bw, bh);
+                ctx.fill();
+                ctx.globalAlpha = 0.35; ctx.lineWidth = 1.2; ctx.stroke(); ctx.globalAlpha = 1;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = t.sub;
+                ctx.font = `400 19px ${SERIF_TITLE}`;
+                setSpacing(ctx, 3);
+                ctx.fillText(label, x + 22, by + 40);
+                ctx.fillStyle = t.metal;
+                ctx.font = `600 ${i === 0 ? 30 : 24}px ${SERIF_TITLE}`;
+                setSpacing(ctx, 1);
+                const vLines = wrapCanvasText(ctx, value, bw - 40).slice(0, 3);
+                vLines.forEach((ln, li) => ctx.fillText(ln, x + 22, by + 82 + li * 32));
+            });
+            ctx.textAlign = 'center';
+
+            // 美食家摘記
+            const qy = 1000, qh = 220;
+            ctx.fillStyle = CARD_T.light ? 'rgba(90,42,74,0.07)' : 'rgba(0,0,0,0.26)';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(bx, qy, W - bx * 2, qh, 18); else ctx.rect(bx, qy, W - bx * 2, qh);
+            ctx.fill();
+            ctx.strokeStyle = t.metal; ctx.globalAlpha = 0.3; ctx.stroke(); ctx.globalAlpha = 1;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = t.metal;
+            ctx.font = `400 18px ${SERIF_TITLE}`;
+            setSpacing(ctx, 4);
+            ctx.fillText('美食家摘記', bx + 28, qy + 42);
+            setSpacing(ctx, 1);
+            ctx.fillStyle = t.text;
+            ctx.font = `400 28px ${SERIF_TITLE}`;
+            const qLines = wrapCanvasText(ctx, result.quote, W - bx * 2 - 56).slice(0, 4);
+            qLines.forEach((ln, li) => ctx.fillText(ln, bx + 28, qy + 90 + li * 40));
+            ctx.textAlign = 'center';
+
+            // 頁尾
+            ctx.fillStyle = t.sub;
+            ctx.globalAlpha = 0.85;
+            ctx.font = `600 17px ${DISPLAY}`;
+            setSpacing(ctx, 5);
+            ctx.fillText('標本與殘骸 // REPERTI E SPOGLIE', W / 2, 1272);
+            ctx.globalAlpha = 1;
+            setSpacing(ctx, 0);
+            return c;
+        }
+
+        function loadCanvasImage(src) {
+            return new Promise(resolve => {
+                if (!src) return resolve(null);
+                const img = new Image();
+                // 雲端硬碟的圖不允許跨網域讀取：讀不到就改畫風味圖示，避免整張圖無法存檔
+                if (/^https?:/.test(src)) img.crossOrigin = 'anonymous';
+                const timer = setTimeout(() => resolve(null), 5000);
+                img.onload = () => { clearTimeout(timer); resolve(img); };
+                img.onerror = () => { clearTimeout(timer); resolve(null); };
+                img.src = src;
+            });
+        }
+
+        function clampCanvasLines(ctx, text, maxWidth, maxLines) {
+            const lines = wrapCanvasText(ctx, text, maxWidth);
+            if (lines.length <= maxLines) return lines;
+            const out = lines.slice(0, maxLines);
+            let last = out[maxLines - 1];
+            while (last && ctx.measureText(last + '…').width > maxWidth) last = Array.from(last).slice(0, -1).join('');
+            out[maxLines - 1] = last + '…';
+            return out;
+        }
+
+        function layoutInlineGroups(widths, maxW, gap) {
+            const linesFor = (limit) => {
+                const out = []; let cur = [], w = 0;
+                widths.forEach((gw, i) => {
+                    const add = (cur.length ? gap : 0) + gw;
+                    if (cur.length && w + add > limit) { out.push(cur); cur = [i]; w = gw; }
+                    else { cur.push(i); w += add; }
+                });
+                if (cur.length) out.push(cur);
+                return out;
+            };
+            const n = linesFor(maxW).length;
+            let lo = Math.max(...widths), hi = maxW;
+            while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (linesFor(mid).length <= n) hi = mid; else lo = mid + 1; }
+            return linesFor(hi);
+        }
+
+        function prettyWrapCanvas(ctx, text, maxW) {
+            const lines = wrapCanvasText(ctx, text, maxW).map(l => Array.from(l));
+            if (lines.length > 1) {
+                const last = lines[lines.length - 1], prev = lines[lines.length - 2];
+                if (last.length <= 2) {
+                    let need = 3 - last.length;
+                    while (need < prev.length - 4 && /[，。、」』！？：；）]/.test(prev[prev.length - need])) need++;
+                    if (prev.length > need + 4) last.unshift(...prev.splice(prev.length - need, need));
+                }
+            }
+            return lines.map(a => a.join(''));
+        }
+
+        async function drawMenuCardCanvas(spec, withPictures) {
+            const W = 1080, H = 1350;
+            const c = document.createElement('canvas');
+            c.width = W; c.height = H;
+            const ctx = c.getContext('2d');
+            // A1「單欄套餐」版型；顏色跟著目前選的主題（藍／紅／黑）走
+            const t = themeColorsForCanvas();
+            const hexRgb = (h) => { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.replace(/./g, m => m + m); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+            const mix = (a, b, k) => { const A = hexRgb(a), B = hexRgb(b); return `rgb(${A.map((v, i) => Math.round(v * k + B[i] * (1 - k))).join(',')})`; };
+            const P = { paper: t.bg2, ink: t.text, ox: t.metal, gold: t.metal, goldText: t.metal, mute: t.sub, faint: mix(t.sub, t.bg2, 0.72) };
+            const TITLE = '"Shippori Mincho", "Noto Serif TC", serif';
+            const BODY = '"Noto Serif TC", "Shippori Mincho", serif';
+            const DISPLAY = '"Cormorant Garamond", "Shippori Mincho", serif';
+            const centerTracked = (text, y, track) => {   // 有字距時，補回最後一個字尾巴的空隙讓視覺置中
+                setSpacing(ctx, track);
+                ctx.fillText(text, W / 2 + track / 2, y);
+            };
+
+            // 紙面：主題底色＋中上方的亮部
+            ctx.fillStyle = P.paper;
+            ctx.fillRect(0, 0, W, H);
+            const hi = ctx.createRadialGradient(W / 2, H * 0.3, 40, W / 2, H * 0.42, 1000);
+            hi.addColorStop(0, t.bg1);
+            hi.addColorStop(1, t.bg2);
+            ctx.fillStyle = hi; ctx.fillRect(0, 0, W, H);
+            const rnd = seededRandom(91);
+            for (let i = 0; i < 2200; i++) {
+                ctx.globalAlpha = rnd() * 0.05;
+                ctx.fillStyle = rnd() > 0.5 ? '#FFFFFF' : '#000000';
+                ctx.fillRect(rnd() * W, rnd() * H, 1.4, 1.4);
+            }
+            ctx.globalAlpha = 1;
+            paintIvoryPaper(ctx, W, H, 191);
+            // 雙線框
+            ctx.strokeStyle = P.ox; ctx.lineWidth = 1.5; ctx.globalAlpha = 0.85;
+            ctx.strokeRect(44, 44, W - 88, H - 88);
+            ctx.globalAlpha = 0.35; ctx.lineWidth = 1;
+            ctx.strokeRect(54, 54, W - 108, H - 108);
+            ctx.globalAlpha = 1;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+
+            // 抬頭：義大利文＋站名
+            ctx.fillStyle = P.ox;
+            ctx.font = `italic 500 25px ${DISPLAY}`;
+            setSpacing(ctx, 0.8);
+            ctx.fillText('La cena di compleanno del Buongustaio', W / 2, 142);
+            ctx.fillStyle = P.faint;
+            ctx.font = `400 18px ${TITLE}`;
+            centerTracked('標本與殘骸', 180, 14);
+
+            // 菜名區：道次小標、菜名、義文名、成分
+            ctx.fillStyle = P.goldText;
+            ctx.font = `italic 500 25px ${DISPLAY}`;
+            setSpacing(ctx, 0.8);
+            ctx.fillText('— Stuzzichino —', W / 2, 300);
+
+            const dish = getDishName(spec);
+            const dn = Array.from(dish).length;
+            let size = dn <= 6 ? 80 : dn <= 8 ? 68 : 60;
+            ctx.fillStyle = P.ink;
+            for (;;) {
+                ctx.font = `600 ${size}px ${TITLE}`;
+                setSpacing(ctx, size * 0.16);
+                if (ctx.measureText(dish).width <= W - 300 || size <= 34) break;
+                size -= 2;
+            }
+            const h1Top = 324, h1LH = size * 1.2;
+            centerTracked(dish, h1Top + h1LH * 0.5 + size * 0.34, size * 0.16);
+
+            const itName = CARD_IT[spec.category] || '';
+            let y = h1Top + h1LH + 12;
+            if (itName) {
+                ctx.fillStyle = P.ox;
+                ctx.font = `italic 500 33px ${DISPLAY}`;
+                setSpacing(ctx, 0.5);
+                ctx.fillText(itName, W / 2, y + 30);
+                y += 38;
+            }
+            y += 36;
+            // 成分：一組一組排，整組不拆行
+            const ING_W = 720, ING_GAP = 40, ING_LH = 46;
+            const ings = getRecipeIngredients(spec);
+            const QTY_GAP = 10;
+            const nameFont = `400 24px ${BODY}`, qtyFont = `400 19px ${BODY}`;
+            setSpacing(ctx, 1);
+            const measure = ings.map(([n, q]) => {
+                ctx.font = nameFont; const nw = ctx.measureText(n).width;
+                ctx.font = qtyFont; const qw = ctx.measureText(q).width;
+                return { n, q, nw, qw, w: nw + QTY_GAP + qw };
+            });
+            const rows = layoutInlineGroups(measure.map(m => m.w), ING_W, ING_GAP);
+            rows.forEach((idxs, r) => {
+                const total = idxs.reduce((s, i) => s + measure[i].w, 0) + ING_GAP * (idxs.length - 1);
+                let x = W / 2 - total / 2;
+                const by = y + ING_LH / 2 + 8 + r * ING_LH;
+                idxs.forEach(i => {
+                    const m = measure[i];
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = P.mute; ctx.font = nameFont; ctx.fillText(m.n, x, by);
+                    ctx.fillStyle = P.goldText; ctx.font = qtyFont; ctx.fillText(m.q, x + m.nw + QTY_GAP, by);
+                    x += m.w + ING_GAP;
+                });
+            });
+            ctx.textAlign = 'center';
+            y += rows.length * ING_LH + 48;
+
+            // 小圖：有影像就放在橢圓小盤裡，沒有就是風味容器的線稿
+            const photo = withPictures && specCover(spec) ? await loadCanvasImage(specCover(spec)) : null;
+            if (photo) {
+                const rx = 150, ry = 62, cx = W / 2, cy = y + ry;
+                ctx.save();
+                ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fill(); ctx.clip();
+                const k = Math.max((rx * 2) / photo.width, (ry * 2) / photo.height);
+                const dw = photo.width * k, dh = photo.height * k;
+                const [px, py] = safeImagePos(spec.imagePos).split(' ').map(v => parseFloat(v) / 100);
+                ctx.drawImage(photo, cx - rx - (dw - rx * 2) * px, cy - ry - (dh - ry * 2) * py, dw, dh);
+                ctx.restore();
+                ctx.strokeStyle = P.ox; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.8;
+                ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+                ctx.globalAlpha = 1;
+                y += ry * 2 + 48;
+            } else {
+                const markup = getVesselSVG(spec.category, 'w-full h-full').replace(/var\(--accent-glow\)/g, t.glow).replace(/var\(--[\w-]+\)/g, t.metal);
+                const icon = await svgMarkupToImage(markup, 46, 58);
+                if (icon) ctx.drawImage(icon, W / 2 - 23, y - 6, 46, 58);
+                y += 58 + 40;
+            }
+
+            // 祝福與美食家摘記：摘記一律完整，剩下的高度給祝福；摘記太長就逐步縮小字級
+            const WORDS_W = 780, MSG_LH = 61, FOOT_TOP = H - 104 - 52, bottomLimit = FOOT_TOP - 52;
+            const critique = spec.critique || generateDefaultCritique(spec.category, spec.donor);
+            const room = bottomLimit - y;
+            let noteSize = 22, noteLH = 42, noteLines;
+            setSpacing(ctx, 1);
+            for (;;) {
+                ctx.font = `400 ${noteSize}px ${BODY}`;
+                noteLines = prettyWrapCanvas(ctx, critique, WORDS_W);
+                if (MSG_LH + 36 + 39 + noteLines.length * noteLH <= room || noteSize <= 15) break;
+                noteSize -= 1; noteLH = Math.round(noteSize * 1.9);
+            }
+            ctx.fillStyle = P.ink;
+            ctx.font = `400 32px ${BODY}`;
+            setSpacing(ctx, 1.5);
+            const blessRoom = Math.max(1, Math.min(6, Math.floor((room - 36 - 39 - noteLines.length * noteLH) / MSG_LH)));
+            let bless = prettyWrapCanvas(ctx, `「${noInnerQuotes(spec.message)}」`, WORDS_W);
+            if (bless.length > blessRoom) bless = clampCanvasLines(ctx, `「${noInnerQuotes(spec.message)}」`, WORDS_W, blessRoom);
+            bless.forEach((line, i) => ctx.fillText(line, W / 2, y + i * MSG_LH + MSG_LH / 2 + 11));
+            y += bless.length * MSG_LH + 36;
+
+            ctx.fillStyle = P.ox;
+            ctx.font = `400 18px ${TITLE}`;
+            centerTracked('美食家摘記', y + 15, 9);
+            y += 39;
+            ctx.fillStyle = P.mute;
+            ctx.font = `400 ${noteSize}px ${BODY}`;
+            setSpacing(ctx, 1);
+            noteLines.forEach((line, i) => ctx.fillText(line, W / 2, y + i * noteLH + noteLH / 2 + noteSize * 0.34));
+
+            // 署名列：頭貼（沒有就用名字第一個字）＋名字＋編號與日期
+            const latinName = /^[\x20-\x7E’‘.\-]+$/.test(spec.donor);
+            ctx.font = `${latinName ? 'italic ' : ''}600 34px ${DISPLAY}`;
+            setSpacing(ctx, 1);
+            const nameW = ctx.measureText(spec.donor).width;
+            const dateTxt = `${serialLabel(spec.id)}　${String(spec.timestamp || '2026.11.19').split('·')[0].trim()}`;
+            ctx.font = `400 19px ${DISPLAY}`;
+            setSpacing(ctx, 1.5);
+            const whenW = ctx.measureText(dateTxt).width;
+            const av = 48, g1 = 16, g2 = 28;
+            const totalW = av + g1 + nameW + g2 + whenW;
+            const startX = W / 2 - totalW / 2, acy = FOOT_TOP + av / 2, acx = startX + av / 2;
+            ctx.save();
+            ctx.beginPath(); ctx.arc(acx, acy, av / 2, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fill(); ctx.clip();
+            const avatar = withPictures && spec.avatar ? await loadCanvasImage(spec.avatar) : null;
+            if (avatar) {
+                ctx.drawImage(avatar, acx - av / 2, acy - av / 2, av, av);
+            } else {
+                ctx.fillStyle = P.ox;
+                ctx.font = `600 22px ${TITLE}`;
+                setSpacing(ctx, 0);
+                ctx.textBaseline = 'middle';
+                ctx.fillText(donorInitial(spec.donor), acx, acy + 1);
+                ctx.textBaseline = 'alphabetic';
+            }
+            ctx.restore();
+            ctx.strokeStyle = P.ox; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(acx, acy, av / 2, 0, Math.PI * 2); ctx.stroke();
+            ctx.textAlign = 'left';
+            ctx.fillStyle = P.ox;
+            ctx.font = `${latinName ? 'italic ' : ''}600 34px ${DISPLAY}`;
+            setSpacing(ctx, 1);
+            ctx.fillText(spec.donor, startX + av + g1, acy + 12);
+            ctx.fillStyle = P.faint;
+            ctx.font = `400 19px ${DISPLAY}`;
+            setSpacing(ctx, 1.5);
+            ctx.fillText(dateTxt, startX + av + g1 + nameW + g2, acy + 10);
+            ctx.textAlign = 'center';
+
+            // 頁尾：圖片署名與網址（有才寫）
+            const site = /^https?:/.test(location.protocol) ? (location.host + location.pathname).replace(/(index|menu|comanda)\.html$/, '').replace(/\/$/, '') : '';
+            const foot = [creditText(spec), site].filter(Boolean).join('　·　');
+            if (foot) {
+                ctx.fillStyle = P.faint;
+                ctx.font = `400 17px ${DISPLAY}`;
+                setSpacing(ctx, 1.5);
+                ctx.fillText(foot, W / 2, H - 82);
+            }
+            return c;
+        }
+
+        async function drawQuestionCardCanvas(q, withAnswer = true) {
+            const W = 1080, H = 1350;
+            const c = document.createElement('canvas');
+            c.width = W; c.height = H;
+            const ctx = c.getContext('2d');
+            const t = themeColorsForCanvas();
+            const hexRgb = (h) => { h = String(h).trim().replace('#', ''); if (h.length === 3) h = h.replace(/./g, m => m + m); const n = parseInt(h, 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+            const mix = (a, b, k) => { const A = hexRgb(a), B = hexRgb(b); return `rgb(${A.map((v, i) => Math.round(v * k + B[i] * (1 - k))).join(',')})`; };
+            const P = { paper: t.bg2, ink: t.text, ox: t.metal, mute: t.sub, faint: mix(t.sub, t.bg2, 0.72) };
+            const TITLE = '"Shippori Mincho", "Noto Serif TC", serif';
+            const BODY = '"Noto Serif TC", "Shippori Mincho", serif';
+            const DISPLAY = '"Cormorant Garamond", "Shippori Mincho", serif';
+            const centerTracked = (text, y, track) => { setSpacing(ctx, track); ctx.fillText(text, W / 2 + track / 2, y); };
+
+            ctx.fillStyle = P.paper; ctx.fillRect(0, 0, W, H);
+            const hi = ctx.createRadialGradient(W / 2, H * 0.3, 40, W / 2, H * 0.42, 1000);
+            hi.addColorStop(0, t.bg1); hi.addColorStop(1, t.bg2);
+            ctx.fillStyle = hi; ctx.fillRect(0, 0, W, H);
+            const rnd = seededRandom(133);
+            for (let i = 0; i < 2200; i++) {
+                ctx.globalAlpha = rnd() * 0.05;
+                ctx.fillStyle = rnd() > 0.5 ? '#FFFFFF' : '#000000';
+                ctx.fillRect(rnd() * W, rnd() * H, 1.4, 1.4);
+            }
+            ctx.globalAlpha = 1;
+            paintIvoryPaper(ctx, W, H, 191);
+            // 單層虛線框（像帳單）
+            const FX = 64, FY = 64, FW = W - 128, FH = H - 128;
+            ctx.strokeStyle = P.ox; ctx.lineWidth = 1.6; ctx.globalAlpha = 0.8;
+            ctx.setLineDash([9, 7]);
+            ctx.strokeRect(FX, FY, FW, FH);
+            ctx.setLineDash([]); ctx.globalAlpha = 1;
+            ctx.textBaseline = 'alphabetic';
+
+            // 左上：點餐單（細、小）＋ Comanda；右上：回覆日期
+            ctx.textAlign = 'left';
+            ctx.fillStyle = P.ox; ctx.font = `400 22px ${TITLE}`; setSpacing(ctx, 5);
+            ctx.globalAlpha = 0.72;
+            ctx.fillText('點餐單', FX + 46, FY + 74);
+            const tw = ctx.measureText('點餐單').width;
+            ctx.font = `italic 500 23px ${DISPLAY}`; setSpacing(ctx, 0.5);
+            ctx.fillText('Comanda', FX + 46 + tw + 16, FY + 74);
+            ctx.globalAlpha = 1;
+            const day = String(q.answeredDate || '').trim() || String(q.timestamp || '').split('·')[0].trim();
+            ctx.textAlign = 'right'; ctx.fillStyle = P.mute; ctx.font = `400 24px ${DISPLAY}`; setSpacing(ctx, 1.5);
+            ctx.fillText(day, FX + FW - 46, FY + 74);
+            ctx.textAlign = 'center';
+
+
+            // 問題與回覆：兩段字級一起縮小，直到放得進版面（版面固定 4:5，不會比 2:3 更高）
+            const WORDS_W = 780, top = 270, bottom = H - 190;
+            const room = bottom - top;
+            const qText = `「${noInnerQuotes(q.question)}」`;
+            const who = q.name || '匿名';
+            const whoH = 62;
+            if (!withAnswer) {
+                let qs = 52, qlh, ql;
+                for (;;) {
+                    qlh = Math.round(qs * 1.75);
+                    ctx.font = `600 ${qs}px ${BODY}`; setSpacing(ctx, 1.4);
+                    ql = prettyWrapCanvas(ctx, qText, WORDS_W);
+                    if (ql.length * qlh + whoH <= room || qs <= 26) break;
+                    qs -= 2;
+                }
+                const blockH = ql.length * qlh + whoH;
+                let y0 = top + Math.max(0, (room - blockH) / 2);
+                ctx.fillStyle = P.mute; ctx.font = `400 26px ${BODY}`; setSpacing(ctx, 5);
+                ctx.fillText(who, W / 2, y0 + 26);
+                y0 += whoH;
+                ctx.fillStyle = P.ink; ctx.font = `600 ${qs}px ${BODY}`; setSpacing(ctx, 1.4);
+                ql.forEach((line, i) => ctx.fillText(line, W / 2, y0 + i * qlh + qlh / 2 + qs * 0.34));
+            } else {
+                const RULE = 64, LABEL = 70;
+                let aSize = 40, qSize = 36, qLines, aLines, qLH, aLH, aTextAll = String(q.answer || '').trim();
+                for (;;) {
+                    qLH = Math.round(qSize * 1.75); aLH = Math.round(aSize * 1.9);
+                    ctx.font = `600 ${qSize}px ${BODY}`; setSpacing(ctx, 1.2);
+                    qLines = prettyWrapCanvas(ctx, qText, WORDS_W);
+                    ctx.font = `400 ${aSize}px ${BODY}`; setSpacing(ctx, 1);
+                    aLines = prettyWrapCanvas(ctx, aTextAll, WORDS_W);
+                    if (whoH + qLines.length * qLH + RULE + LABEL + aLines.length * aLH <= room || aSize <= 24) break;
+                    aSize -= 1;
+                    qSize = aSize - 4;   // 提問字級永遠比回覆小
+                }
+                const aRoomLines = Math.max(2, Math.floor((room - whoH - qLines.length * qLH - RULE - LABEL) / aLH));
+                if (aLines.length > aRoomLines) aLines = clampCanvasLines(ctx, aTextAll, WORDS_W, aRoomLines);
+
+                const blockH2 = whoH + qLines.length * qLH + RULE + LABEL + aLines.length * aLH;
+                let y = top + Math.max(0, (room - blockH2) / 2);   // 內容少時上下置中
+                ctx.fillStyle = P.mute; ctx.font = `400 24px ${BODY}`; setSpacing(ctx, 5);
+                ctx.fillText(who, W / 2, y + 24);
+                y += whoH;
+                ctx.fillStyle = P.ink; ctx.font = `600 ${qSize}px ${BODY}`; setSpacing(ctx, 1.2);
+                qLines.forEach((line, i) => ctx.fillText(line, W / 2, y + i * qLH + qLH / 2 + qSize * 0.34));
+                y += qLines.length * qLH;
+                ctx.strokeStyle = P.ox; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(W / 2 - 90, y + 30); ctx.lineTo(W / 2 + 90, y + 30); ctx.stroke(); ctx.globalAlpha = 1;
+                y += RULE;
+                ctx.fillStyle = P.ox; ctx.font = `400 20px ${TITLE}`;
+                centerTracked('美食家回覆', y + 12, 10);
+                y += LABEL;
+                ctx.fillStyle = P.mute; ctx.font = `400 ${aSize}px ${BODY}`; setSpacing(ctx, 1);
+                aLines.forEach((line, i) => ctx.fillText(line, W / 2, y + i * aLH + aLH / 2 + aSize * 0.34));
+            }
+
+            ctx.fillStyle = P.faint; ctx.font = `400 21px ${DISPLAY}`; setSpacing(ctx, 3);
+            ctx.fillText(String(q.id || ''), W / 2, H - 118);
+            return c;
+        }
 function init() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
