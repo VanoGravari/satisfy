@@ -775,11 +775,10 @@ html.menu-only .split > .w,html.menu-only .split > .k{overflow:visible;height:au
 
 .heart.bump svg{animation:gBump .32s cubic-bezier(.23,1,.32,1)}@keyframes gBump{40%{transform:scale(1.28)}}
 .k.billside{position:relative}
-.bill-foot{position:absolute;left:0;right:0;bottom:6px;margin:0;text-align:center;font-family:var(--hei);font-size:11px;letter-spacing:.08em;color:var(--sub-k);opacity:.75}
-.bill-foot a{color:var(--bone);text-decoration:underline;text-underline-offset:4px;display:inline-block;padding:10px 2px;margin:-10px 0}
-@media (min-width:761px){.k.billside{padding-bottom:28px !important}}
-@media (min-width:761px) and (max-height:780px){.k.billside{padding-top:calc(var(--navh) + 4px) !important;padding-bottom:22px !important}.bill-foot{bottom:4px}}
-@media (max-width:760px){.bill-foot{position:static;margin-top:28px}}
+.bill-foot{margin:4px 0 0;text-align:center;font-family:var(--hei);font-size:11px;line-height:1.6;letter-spacing:.08em;color:var(--sub-k);opacity:.75}
+@media (min-width:761px){.k.billside{padding-bottom:10px !important}}
+@media (min-width:761px) and (max-height:800px){.k.billside{padding-top:calc(var(--navh) + 4px) !important;padding-bottom:6px !important}#bill .bill-it{margin-top:6px !important;font-size:16px}#bill .bill-dl{min-height:28px;margin-top:0}}
+@media (max-width:760px){.bill-foot{margin-top:28px}}
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
 </style>
 </head>
