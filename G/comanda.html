@@ -765,6 +765,15 @@ html.menu-only .split > .w,html.menu-only .split > .k{overflow:visible;height:au
 .q-foot .pos,#wPos{font-size:15px !important}
 .cnt,.ingr .amt{font-size:14px}
 
+
+/* 氣味標籤卡：樣式挑選 */
+#cardOpt .tag-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;margin-bottom:6px}
+#cardOpt .tag-pick button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 6px 4px;background:none;border:1px solid rgba(22,20,19,.2);font-family:var(--hei);font-size:13px;color:var(--sub-w);min-height:44px}
+#cardOpt .tag-pick button img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+#cardOpt .tag-pick button[aria-checked="true"]{border-color:var(--red);outline:1px solid var(--red);color:var(--ink)}
+#cardOpt .tag-pick button:active{transform:scale(.97)}
+
+.heart.bump svg{animation:gBump .32s cubic-bezier(.23,1,.32,1)}@keyframes gBump{40%{transform:scale(1.28)}}
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
 </style>
 </head>
@@ -1469,7 +1478,7 @@ const PAGE = () => (matchMedia('(max-width:760px)').matches ? 6 : (innerHeight <
 let shown = 8;
 const liked = new Set(store.get('g_liked', []));
 const viewed = new Set(store.get('g_viewed', []));
-let resPending = {}, resTimer;
+let resPending = {}, resTimer, resTotal = +store.get('g_resTotal', 0) || 0;
 function flushRes() { if (!online()) { resPending = {}; return; } for (const [id, n] of Object.entries(resPending)) for (let i = 0; i < n; i++) post({ action: 'resonate', id }).catch(() => {}); resPending = {}; }
 function rng(seed) { let s = seed % 2147483647; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
@@ -1489,8 +1498,8 @@ function renderControls() {
   for (const [m, t] of [['time', '時序'], ['res', '共鳴'], ['rand', '隨機']]) sb.append(el('button', { class: 'ctl s', type: 'button', 'aria-pressed': String(sortMode === m), text: t + arrow(m), onclick: () => { if (m === 'rand') shuffleSeed++; else if (sortMode === m) sortDir *= -1; else sortDir = 1; sortMode = m; renderArchive(); } }));
 }
 function resonate(sp) {
-  if (liked.has(sp.id)) return false;
-  liked.add(sp.id); store.set('g_liked', [...liked]); sp.resonances++;
+  if (!liked.has(sp.id)) { liked.add(sp.id); store.set('g_liked', [...liked]); }
+  resTotal++; store.set('g_resTotal', resTotal); sp.resonances++;
   resPending[sp.id] = (resPending[sp.id] || 0) + 1; clearTimeout(resTimer); resTimer = setTimeout(flushRes, 1500);
   paintBill(); return true;
 }
@@ -1508,7 +1517,7 @@ function renderView(sp) {
   const hb = el('button', { class: 'heart', type: 'button', 'aria-pressed': String(liked.has(sp.id)), 'aria-label': `與 ${sp.donor} 的標本共鳴` });
   hb.innerHTML = HEART; hb.append(document.createTextNode(`${sp.resonances}　共鳴`));
   if (!liked.size && !store.get('g_resHint', false)) hb.classList.add('hint');
-  hb.addEventListener('click', () => { if (resonate(sp)) { store.set('g_resHint', true); hb.classList.remove('hint'); hb.setAttribute('aria-pressed', 'true'); hb.lastChild.textContent = `${sp.resonances}　共鳴`; renderIndex(); } });
+  hb.addEventListener('click', () => { if (resonate(sp)) { store.set('g_resHint', true); hb.classList.remove('hint'); hb.setAttribute('aria-pressed', 'true'); hb.lastChild.textContent = `${sp.resonances}　共鳴`; bump(hb); renderIndex(); } });
   const cb = el('button', { class: 'lnk sub-w', type: 'button', 'aria-expanded': 'false', text: '翻到美食家摘記' });
   cb.addEventListener('click', () => { const h = $('#spCrit').hidden; $('#spCrit').hidden = !h; cb.setAttribute('aria-expanded', String(h)); cb.textContent = h ? '闔上摘記' : '翻到美食家摘記'; });
   act.append(hb, cb, el('button', { class: 'lnk sub-w', type: 'button', text: '放大檢視', onclick: () => openHolo(sp) }), el('button', { class: 'lnk sub-w', type: 'button', text: '下載菜單卡', onclick: () => openMenuCard(sp) }));
@@ -1576,6 +1585,10 @@ function onSwipe(node, cb) {
 /* ========== VI 私房竊語與點餐單 ========== */
 let qa = [], wi = 0;
 const likedQ = new Set(store.get('g_likedQ', []));
+let resQ = {}, resQTimer;
+function flushResQ() { if (!online()) { resQ = {}; return; } for (const [id, n] of Object.entries(resQ)) for (let i = 0; i < n; i++) post({ action: 'resonateq', id }).catch(() => {}); resQ = {}; }
+function bump(b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+addEventListener('pagehide', () => { clearTimeout(resTimer); clearTimeout(resQTimer); flushRes(); flushResQ(); });
 function renderWhisper() {
   const box = $('#whisperBox'); box.textContent = ''; const L = qOrder(qa);
   sortBtns($('#wSort'), () => { wi = 0; renderWhisper(); });
@@ -1650,7 +1663,7 @@ function paintBill() {
       row('氣味標籤', verified || (skipped ? '跳過' : '尚未貼上'), !verified),
       row('獻上標本', no ? `No.${no}` : (n ? `${n} 枚` : '尚未獻上'), !n),
       row('食譜閱覽', viewed.size ? `${viewed.size} 頁` : '尚未翻閱', !viewed.size),
-      row('館藏共鳴', liked.size ? `${liked.size} 次` : '尚無', !liked.size),
+      row('館藏共鳴', (resTotal || liked.size) ? `${resTotal || liked.size} 次` : '尚無', !(resTotal || liked.size)),
       row('燭火蠟淚', drips ? `${drips} 滴` : '尚未點蠟', !drips),
       row('點餐單', a ? `${a} 張` : '尚未遞單', !a)),
     el('div', { class: 'blk end' }, '本店不收現金。', el('br'), '這筆帳，記在你的心上。'),
@@ -1945,10 +1958,9 @@ async function shareCard() { try { await navigator.share({ files: [new File([car
 
 function labelInfo() {
   let L = store.get('g_label', null);
-  if (!L || !L.no) { const d = new Date(); L = { no: `L-${String(Math.floor(1000 + Math.random() * 9000))}`, date: `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}` }; store.set('g_label', L); }
+  if (!L || !L.no) { const d = new Date(), p = (n) => String(n).padStart(2, '0'); L = { no: `L-${String(Math.floor(1000 + Math.random() * 9000))}`, date: `${d.getFullYear()}.${p(d.getMonth() + 1)}.${p(d.getDate())}`, time: `${p(d.getHours())}:${p(d.getMinutes())}` }; store.set('g_label', L); }
   return L;
 }
-
 /* 標本卡：1080×1350，紙底 */
 
 /* 菜單卡：1080×1350，單欄，夜底紙字 */
@@ -1956,7 +1968,26 @@ function labelInfo() {
 /* 問答卡：1080×1350（4:5），虛線外框；問題字小於回覆；右上回覆日期；不放站名 */
 
 const cardFile = (k) => `標本與殘骸_${k}_${new Date().toISOString().slice(0, 10)}.png`;
-function openTagCard() { if (!verified) return; showCard('氣味標籤卡', (pics) => { CARD_T = CARD_PALETTES.night; return drawDiagnosisCanvas({ category: verified, ...DIAGNOSIS_PROFILES[verified] }, pics); }, `氣味標籤_${verified}.png`); }
+let tagStyle = (() => { const v = store.get('g_tagStyle', 'A'); return ['A', 'B', 'C'].includes(v) ? v : 'A'; })();
+const TAG_DRAW = { A: (R) => drawTagA(R), B: (R) => drawTagB(R), C: (R) => drawTagC(R) };
+const TAG_NAMES = [['A', '雙聯'], ['B', '橫向接縫'], ['C', '標本吊牌']];
+function tagData() {
+  const L = labelInfo(), p = DIAGNOSIS_PROFILES[verified];
+  return { category: verified, cacao: p.cacao, plating: p.plating, quote: noQ(p.quote), sub: FLAVOR_META[verified].subtitle, it: CARD_IT[verified], no: L.no, date: L.time ? `${L.date} · ${L.time}` : L.date };
+}
+async function openTagCard() {
+  if (!verified) return;
+  await fontsReady();
+  const R = tagData(), thumbs = {};
+  for (const [k] of TAG_NAMES) { try { thumbs[k] = (await TAG_DRAW[k](R)).toDataURL('image/jpeg', .7); } catch (e) { thumbs[k] = ''; } }
+  const opts = '<div class="tag-pick" role="radiogroup" aria-label="選擇卡片樣式">' + TAG_NAMES.map(([k, t]) => `<button type="button" role="radio" aria-checked="${k === tagStyle}" data-k="${k}"><img src="${thumbs[k]}" alt=""><span>${k}　${t}</span></button>`).join('') + '</div>';
+  await showCard('氣味標籤卡', () => TAG_DRAW[tagStyle](R), `氣味標籤_${verified}_${tagStyle}.png`, opts);
+  $('#cardOpt').querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => {
+    if (tagStyle === b.dataset.k) return; tagStyle = b.dataset.k; store.set('g_tagStyle', tagStyle);
+    $('#cardOpt').querySelectorAll('[data-k]').forEach(x => x.setAttribute('aria-checked', String(x === b)));
+    cardName = `氣味標籤_${verified}_${tagStyle}.png`; paintCard();
+  }));
+}
 function openSpecCard(sp) { openMenuCard(sp); }
 function openMenuCard(sp) { showCard('菜單卡', (pics) => { CARD_T = CARD_PALETTES.paper; return drawMenuCardCanvas(sp, pics); }, `菜單卡_${pad3(numOf(sp.id))}_${String(sp.donor).replace(/[\\/:*?"<>|.]+/g, '').trim()}.png`); }
 function openQACard(q) {
@@ -2281,10 +2312,10 @@ function sortBtns(box, onChange) {
   }
 }
 function qHeart(q, cls) {
-  const hb = el('button', { class: 'heart' + (cls ? ' ' + cls : ''), type: 'button', 'aria-pressed': String(likedQ.has(q.id)), 'aria-label': '與這則回覆共鳴' });
+  const hb = el('button', { class: 'heart' + (cls ? ' ' + cls : ''), type: 'button', 'data-qh': q.id, 'aria-pressed': String(likedQ.has(q.id)), 'aria-label': '與這則回覆共鳴' });
   hb.innerHTML = HEART; hb.append(document.createTextNode(`${q.resonances}　共鳴`));
   if (!likedQ.size && !store.get('g_resHint', false)) hb.classList.add('hint');
-  hb.addEventListener('click', () => { if (likedQ.has(q.id)) return; likedQ.add(q.id); store.set('g_likedQ', [...likedQ]); store.set('g_resHint', true); q.resonances++; if (online()) post({ action: 'resonateq', id: q.id }).catch(() => {}); hb.setAttribute('aria-pressed', 'true'); hb.classList.remove('hint'); hb.lastChild.textContent = `${q.resonances}　共鳴`; });
+  hb.addEventListener('click', () => { if (!likedQ.has(q.id)) { likedQ.add(q.id); store.set('g_likedQ', [...likedQ]); } store.set('g_resHint', true); q.resonances++; resQ[q.id] = (resQ[q.id] || 0) + 1; clearTimeout(resQTimer); resQTimer = setTimeout(flushResQ, 1500); hb.setAttribute('aria-pressed', 'true'); hb.classList.remove('hint'); hb.lastChild.textContent = `${q.resonances}　共鳴`; bump(hb); document.querySelectorAll(`[data-qh="${q.id}"]`).forEach(x => { if (x !== hb) { x.setAttribute('aria-pressed', 'true'); x.lastChild.textContent = `${q.resonances}　共鳴`; } }); });
   return hb;
 }
 
@@ -3043,6 +3074,102 @@ const getRecipeIngredients = (sp) => INGR[sp.category] || INGR['迷幻'];
             ctx.fillText(String(q.id || ''), W / 2, H - 118);
             return c;
         }
+/* ========== 氣味標籤卡：三種樣式 ========== */
+const TG_PAPER = '#E9E2D3', TG_NIGHT = '#111010', TG_INK = '#161413', TG_BONE = '#E9E2D3', TG_SUBW = '#6B645B', TG_SUBK = '#9A9389', TG_RED = '#7A1E22', TG_ROSE = '#D9959A';
+const TG_M = '"Shippori Mincho","Noto Serif TC",serif';
+const TG_C = '"Cormorant Garamond","Shippori Mincho","Noto Serif TC",serif';
+const TAG_SAMPLE_R = { category: '迷幻', cacao: '苦艾微醺', plating: '致幻苦艾淚滴瓶 · 佐碎冰與銀匙', quote: '你的情緒帶著極高純度的致幻霧氣，連謊言都顯得迷離動人。我已為你解封獻禮席位——請把這份恍惚的依戀親手寫進我的標本庫吧。', sub: '致幻苦艾淚滴 · 苦艾微醺', it: 'Assenzio allucinogeno', no: 'L-6621', date: '2026.12.27 · 05:06' };
+function tgSp(c, px) { if ('letterSpacing' in c) c.letterSpacing = px + 'px'; }
+function tgWrap(c, t, w) { const out = []; let line = ''; for (const ch of Array.from(t)) { const s = line + ch; if (c.measureText(s).width > w && line) { if (/[，。、」』！？：；）]/.test(ch)) { out.push(s); line = ''; continue; } out.push(line); line = ch; } else line = s; } if (line) out.push(line); return out; }
+function tgGrain(c, W, H, seed, dark) { let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; c.save(); for (let i = 0; i < 2400; i++) { c.globalAlpha = r() * (dark ? .045 : .06); c.fillStyle = r() > .5 ? '#fff' : '#000'; c.fillRect(r() * W, r() * H, 1.4, 1.4); } c.restore(); }
+function tgFiber(c, x, y, w, h, seed) { let s = seed; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; c.save(); for (let i = 0; i < 500; i++) { const px = x + r() * w, py = y + r() * h, len = 6 + r() * 18, a = r() * 6.28; c.globalAlpha = .03 + r() * .05; c.strokeStyle = r() > .5 ? '#8A7358' : '#fff'; c.lineWidth = .7; c.beginPath(); c.moveTo(px, py); c.lineTo(px + Math.cos(a) * len, py + Math.sin(a) * len); c.stroke(); } c.restore(); }
+function tgSvg(markup, w, h, color, glow) { let s = markup.replace(/var\(--accent-glow\)/g, glow).replace(/var\((--[\w-]+)\)/g, color).replace(/<svg([^>]*?)\sclass="[^"]*"/, '<svg$1').replace('<svg', `<svg width="${w}" height="${h}"`); return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); }); }
+function tgMk() { const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1350; return [cv, cv.getContext('2d')]; }
+
+/* A 雙聯：左紙右夜，風味兩字跨在接縫上 */
+async function drawTagA(R) {
+  const [cv, c] = tgMk(), W = 1080, H = 1350, S = 540;
+  c.fillStyle = TG_PAPER; c.fillRect(0, 0, S, H); c.fillStyle = TG_NIGHT; c.fillRect(S, 0, S, H); tgGrain(c, W, H, 7); tgFiber(c, 0, 0, S, H, 11);
+  c.textBaseline = 'alphabetic';
+  c.fillStyle = TG_SUBW; c.font = `400 22px ${TG_M}`; tgSp(c, 10); c.fillText('氣味標籤', 72, 116);
+  c.fillStyle = TG_SUBK; c.font = `italic 500 30px ${TG_C}`; tgSp(c, 0.5); c.fillText('Etichetta olfattiva', S + 44, 116);
+  c.strokeStyle = 'rgba(22,20,19,.25)'; c.lineWidth = 1; c.beginPath(); c.moveTo(72, 150); c.lineTo(S - 44, 150); c.stroke();
+  c.strokeStyle = 'rgba(233,226,211,.18)'; c.beginPath(); c.moveTo(S + 44, 150); c.lineTo(W - 72, 150); c.stroke();
+  const v = await tgSvg(getVesselSVG(R.category, 'x'), 96, 120, TG_ROSE, TG_RED); if (v) c.drawImage(v, W - 72 - 96, 188, 96, 120);
+  c.font = `800 330px ${TG_M}`; tgSp(c, 0); c.textBaseline = 'middle';
+  c.textAlign = 'right'; c.fillStyle = TG_RED; c.fillText(R.category[0], S - 22, 520);
+  c.textAlign = 'left'; c.fillStyle = TG_BONE; c.fillText(R.category[1], S + 22, 520);
+  c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  c.fillStyle = TG_INK; c.font = `600 34px ${TG_M}`; tgSp(c, 4); c.fillText(R.sub.split(' · ')[0], 72, 790);
+  c.fillStyle = TG_RED; c.font = `italic 500 30px ${TG_C}`; tgSp(c, .5); c.fillText(R.it, 72, 836);
+  let y = 920; const row = (k, val) => { c.fillStyle = TG_SUBW; c.font = `400 20px ${TG_M}`; tgSp(c, 6); c.fillText(k, 72, y); c.fillStyle = TG_INK; c.font = `400 26px ${TG_M}`; tgSp(c, 1); tgWrap(c, val, S - 72 - 44).slice(0, 2).forEach((l, i) => c.fillText(l, 72, y + 42 + i * 36)); y += 42 + 36 * Math.min(2, tgWrap(c, val, S - 116).length) + 26; c.strokeStyle = 'rgba(22,20,19,.18)'; c.beginPath(); c.moveTo(72, y - 30); c.lineTo(S - 44, y - 30); c.stroke(); };
+  row('苦味層次', R.cacao); row('盛裝器皿', R.plating);
+  c.fillStyle = TG_ROSE; c.font = `400 20px ${TG_M}`; tgSp(c, 8); c.fillText('美食家摘記', S + 44, 790);
+  c.fillStyle = TG_BONE; c.font = `400 28px ${TG_M}`; tgSp(c, 1); tgWrap(c, `「${R.quote}」`, S - 44 - 72).slice(0, 9).forEach((l, i) => c.fillText(l, S + 44, 846 + i * 48));
+  c.fillStyle = TG_SUBW; c.font = `500 24px ${TG_C}`; tgSp(c, 2); c.fillText(R.no, 72, H - 72);
+  c.fillStyle = TG_SUBK; c.textAlign = 'right'; c.fillText(R.date, W - 72, H - 72); c.textAlign = 'left';
+  return cv;
+}
+
+/* B 橫向接縫：上紙下夜，像手機版 */
+async function drawTagB(R) {
+  const [cv, c] = tgMk(), W = 1080, H = 1350, S = 760;
+  c.fillStyle = TG_PAPER; c.fillRect(0, 0, W, S); c.fillStyle = TG_NIGHT; c.fillRect(0, S, W, H - S); tgGrain(c, W, H, 9); tgFiber(c, 0, 0, W, S, 13);
+  c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  c.fillStyle = TG_SUBW; c.font = `400 22px ${TG_M}`; tgSp(c, 10); c.fillText('氣味標籤', 84, 120);
+  c.textAlign = 'right'; c.font = `500 24px ${TG_C}`; tgSp(c, 2); c.fillText(R.no, W - 84, 120); c.textAlign = 'left';
+  c.fillStyle = TG_SUBW; c.font = `400 22px ${TG_M}`; tgSp(c, 8); c.fillText('主導情緒成分', 84, 250);
+  c.fillStyle = TG_INK; c.font = `800 260px ${TG_M}`; tgSp(c, 24); c.fillText(R.category, 70, 520);
+  c.fillStyle = TG_RED; c.font = `600 34px ${TG_M}`; tgSp(c, 3); c.fillText(R.sub, 84, 600);
+  c.font = `italic 500 30px ${TG_C}`; tgSp(c, .5); c.fillStyle = TG_SUBW; c.fillText(R.it, 84, 650);
+  const v = await tgSvg(getVesselSVG(R.category, 'x'), 150, 188, TG_RED, '#D8B8A8'); if (v) c.drawImage(v, W - 84 - 150, 300, 150, 188);
+  // 接縫上的裂紋
+  c.strokeStyle = TG_ROSE; c.lineWidth = 1.4; c.beginPath(); let x = 0; c.moveTo(0, S); [[140, S - 6], [260, S + 5], [410, S - 3], [560, S + 7], [700, S - 4], [860, S + 4], [1080, S]].forEach(p => c.lineTo(p[0], p[1])); c.stroke();
+  let y = S + 92; const cols = [['苦味層次', R.cacao], ['盛裝器皿', R.plating], ['鑑定時刻', R.date]];
+  const cw = (W - 168) / 3;
+  cols.forEach(([k, val], i) => { const x0 = 84 + i * cw; c.fillStyle = TG_SUBK; c.font = `400 19px ${TG_M}`; tgSp(c, 6); c.fillText(k, x0, y); c.fillStyle = TG_BONE; c.font = `400 24px ${TG_M}`; tgSp(c, 1); tgWrap(c, val, cw - 30).slice(0, 2).forEach((l, j) => c.fillText(l, x0, y + 40 + j * 34)); if (i) { c.strokeStyle = 'rgba(233,226,211,.16)'; c.beginPath(); c.moveTo(x0 - 18, y - 24); c.lineTo(x0 - 18, y + 84); c.stroke(); } });
+  y += 170; c.fillStyle = TG_ROSE; c.font = `400 20px ${TG_M}`; tgSp(c, 8); c.fillText('美食家摘記', 84, y);
+  c.fillStyle = TG_BONE; c.font = `400 28px ${TG_M}`; tgSp(c, 1); tgWrap(c, `「${R.quote}」`, W - 168).slice(0, 4).forEach((l, i) => c.fillText(l, 84, y + 56 + i * 48));
+  c.fillStyle = TG_SUBK; c.font = `italic 400 26px ${TG_C}`; tgSp(c, 1); c.fillText('Reperti e spoglie', 84, H - 64);
+  return cv;
+}
+
+/* C 標本吊牌：夜底上的一張紙吊牌，像帳單 */
+async function drawTagC(R) {
+  const [cv, c] = tgMk(), W = 1080, H = 1350;
+  c.fillStyle = TG_NIGHT; c.fillRect(0, 0, W, H); tgGrain(c, W, H, 5, true);
+  const tx = 150, ty = 150, tw = 780, th = 1080;
+  // 吊繩
+  c.strokeStyle = 'rgba(233,226,211,.55)'; c.lineWidth = 2; c.beginPath(); c.moveTo(W / 2, 0); c.bezierCurveTo(W / 2 - 40, 60, W / 2 + 30, 120, W / 2, ty + 54); c.stroke();
+  // 紙牌（上緣切角）
+  c.save(); c.translate(W / 2, ty); c.rotate(-0.025); c.translate(-W / 2, -ty);
+  c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = 40; c.shadowOffsetY = 18;
+  c.beginPath(); c.moveTo(tx + 90, ty); c.lineTo(tx + tw - 90, ty); c.lineTo(tx + tw, ty + 90); c.lineTo(tx + tw, ty + th); c.lineTo(tx, ty + th); c.lineTo(tx, ty + 90); c.closePath();
+  c.fillStyle = TG_PAPER; c.fill(); c.shadowColor = 'transparent';
+  c.save(); c.clip(); tgFiber(c, tx, ty, tw, th, 17); tgGrain(c, W, H, 21); c.restore();
+  // 穿孔與鉚釘
+  c.beginPath(); c.arc(W / 2, ty + 54, 16, 0, 6.283); c.fillStyle = TG_NIGHT; c.fill(); c.strokeStyle = TG_RED; c.lineWidth = 3; c.beginPath(); c.arc(W / 2, ty + 54, 22, 0, 6.283); c.stroke();
+  c.strokeStyle = 'rgba(22,20,19,.5)'; c.lineWidth = 1; c.strokeRect(tx + 34, ty + 110, tw - 68, th - 144);
+  c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+  c.fillStyle = TG_SUBW; c.font = `400 22px ${TG_M}`; tgSp(c, 12); c.fillText('氣味標籤', W / 2 + 6, ty + 172);
+  c.font = `italic 500 26px ${TG_C}`; tgSp(c, .5); c.fillText('Etichetta olfattiva  ·  ' + R.no, W / 2, ty + 212);
+  const v = await tgSvg(getVesselSVG(R.category, 'x'), 84, 105, TG_RED, '#D8B8A8'); if (v) c.drawImage(v, W / 2 - 42, ty + 248, 84, 105);
+  c.fillStyle = TG_INK; c.font = `800 190px ${TG_M}`; tgSp(c, 30); c.fillText(R.category, W / 2 + 15, ty + 560);
+  c.fillStyle = TG_RED; c.font = `600 32px ${TG_M}`; tgSp(c, 4); c.fillText(R.sub, W / 2 + 2, ty + 630);
+  c.font = `italic 500 30px ${TG_C}`; tgSp(c, .5); c.fillText(R.it, W / 2, ty + 676);
+  let y = ty + 730; c.textAlign = 'left'; const L = tx + 90, Rr = tx + tw - 90;
+  [['苦味層次', R.cacao], ['盛裝器皿', R.plating], ['鑑定時刻', R.date]].forEach(([k, val]) => {
+    c.fillStyle = TG_SUBW; c.font = `400 22px ${TG_M}`; tgSp(c, 4); c.fillText(k, L, y);
+    c.font = `400 24px ${TG_M}`; tgSp(c, 1); c.fillStyle = TG_INK; const vw = Math.min(c.measureText(val).width, 380); c.textAlign = 'right'; c.fillText(val, Rr, y, 380); c.textAlign = 'left';
+    c.save(); c.setLineDash([2, 7]); c.strokeStyle = 'rgba(22,20,19,.45)'; c.beginPath(); c.moveTo(L + 112, y - 7); c.lineTo(Rr - vw - 14, y - 7); c.stroke(); c.restore(); y += 48;
+  });
+  y += 14; c.strokeStyle = "rgba(22,20,19,.3)"; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(L, y); c.lineTo(Rr, y); c.stroke(); c.setLineDash([]);
+  y += 50; c.textAlign = "center"; c.fillStyle = TG_INK; c.font = `400 24px ${TG_M}`; tgSp(c, 1); tgWrap(c, `「${R.quote}」`, Rr - L).slice(0, 4).forEach((l, i) => c.fillText(l, W / 2, y + i * 40));
+  c.restore();
+  c.textAlign = 'center'; c.fillStyle = TG_SUBK; c.font = `italic 400 26px ${TG_C}`; tgSp(c, 1); c.fillText('Nulla si perde, tutto si conserva.', W / 2, H - 46);
+  return cv;
+}
+
 function init() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
