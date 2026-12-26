@@ -387,6 +387,80 @@ dialog[open]{animation:dlg 240ms var(--ease)}
   #toast{top:calc(var(--navh) + 8px);bottom:auto;transform:translate(-50%,-12px)}
 }
 
+
+/* ===== 第二輪 ===== */
+:root{--navh:52px;--padx:clamp(28px,5.6vw,80px)}
+/* 頂欄：矮一點，左右兩端與下方內容的邊界對齊 */
+.topnav nav{top:4px;gap:32px}
+.topnav .logo{left:var(--padx);top:6px;width:40px;height:40px;justify-content:flex-start}
+.topnav .logo .lg{width:30px;height:30px}
+.topnav .nl{left:calc(var(--padx) + 52px)}
+.topnav .nr{right:var(--padx)}
+.topnav nav a{text-underline-offset:8px;text-decoration-thickness:1px}
+.topnav .mk{top:13px;font-size:24px}
+.candle{right:var(--padx)}
+.pad{padding:calc(var(--navh) + clamp(18px,4vh,40px)) var(--padx) clamp(20px,4.5vh,56px)}
+
+/* 每一區剛好一個畫面 */
+@media (min-width:761px){
+  .split{height:100vh;height:100svh;min-height:600px}
+  .split > .w,.split > .k{overflow:hidden;min-height:0}
+  #scent .w,#scent .k{min-height:0;height:100%;padding-top:calc(var(--navh) + clamp(18px,4vh,32px));padding-bottom:clamp(16px,3vh,28px)}
+  .answers{gap:clamp(14px,3.6vh,56px);margin-top:clamp(14px,3.6vh,52px)}
+  .ans .big{font-size:clamp(40px,min(6.2vw,8.6vh),92px)}
+  .ans .desc{margin-top:clamp(6px,1.2vh,14px);font-size:clamp(13px,1.8vh,15px)}
+  .qtext{font-size:clamp(18px,2.8vh,24px)}
+  .result-big{font-size:clamp(88px,min(14vw,20vh),200px)}
+  .h2big{font-size:clamp(40px,min(5.3vw,7.6vh),76px)}
+  .form{margin-top:clamp(12px,2.6vh,36px);gap:clamp(8px,1.7vh,20px)}
+  .fi{height:clamp(34px,4.8vh,44px);font-size:clamp(16px,2.2vh,18px)}
+  textarea.fi{height:clamp(58px,10vh,110px)}
+  .flv label{min-height:clamp(32px,4.6vh,44px)}
+  .lock-note{margin-top:clamp(10px,2vh,20px)}
+  .pv-name{font-size:clamp(34px,min(4.2vw,6vh),60px)}
+  .pv-no{margin-top:clamp(18px,4vh,52px);font-size:clamp(20px,3vh,26px)}
+  .ingr{margin-top:clamp(10px,2vh,22px);font-size:clamp(15px,2.1vh,17px)}
+  .ingr li{padding:clamp(1px,.5vh,6px) 0}
+  .pv-msg,.sp-msg{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+  .pv-msg{margin-top:clamp(12px,2.4vh,24px)}
+  .note{margin-top:clamp(12px,2.6vh,28px)}
+  .pv-img{max-height:clamp(80px,14vh,220px)}
+  .pv-mini{width:clamp(120px,17vh,190px)}
+  .bigno{font-size:clamp(96px,min(16vw,22vh),230px)}
+  .sp-name{font-size:clamp(26px,min(3vw,4.6vh),44px)}
+  .sp-msg{margin-top:clamp(12px,2.4vh,22px)}
+  .sp-msg.open{display:block;-webkit-line-clamp:unset;max-height:clamp(120px,26vh,320px);overflow:auto}
+  .sp-img{max-height:clamp(90px,16vh,260px)}
+  .sp-act{margin-top:clamp(14px,2.8vh,30px)}
+  .crit{margin-top:clamp(10px,2vh,22px)}
+  .idx{max-height:calc(100svh - var(--navh) - 210px);overflow-y:auto;overscroll-behavior:contain}
+  .idx li{min-height:clamp(40px,5.8vh,56px)}
+  .wq-who{margin-top:clamp(20px,4.6vh,56px)}
+  .wq-links{margin-top:clamp(20px,4vh,40px)}
+  .receipt{padding:clamp(22px,4vh,40px) 40px clamp(30px,5vh,52px);line-height:clamp(1.55,.3vh + 1.4,2)}
+  .k.billside{padding:calc(var(--navh) + 16px) 24px 24px}
+}
+
+/* 附圖欄位 */
+.imgfld .pick{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:clamp(34px,4.8vh,44px);padding:0;background:none;border:0;border-bottom:1px dashed var(--ink);
+  font-family:var(--sung);font-size:clamp(16px,2.2vh,18px);color:#9A9389;text-align:left;cursor:pointer}
+.imgfld .pick b{font-family:var(--hei);font-weight:400;font-size:13px;letter-spacing:.12em;color:var(--ink);text-decoration:underline;text-underline-offset:5px}
+.imgfld .pick:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+.imgfld .pick:active{transform:scale(.99)}
+.imgfld .thumb{margin-top:8px}
+.imgfld .thumb img{width:clamp(40px,6vh,56px);height:clamp(40px,6vh,56px)}
+
+/* 私房竊語：一則一個畫面，全文在全部回覆 */
+.wq-more{display:block;margin-top:10px;min-height:44px;padding:0;background:none;border:0;font-family:var(--hei);font-size:13px;letter-spacing:.1em;color:var(--sub-w);text-decoration:underline;text-underline-offset:5px}
+#allDlg{max-width:min(640px,calc(100vw - 32px))}
+#allDlg .dlg{max-height:min(80svh,760px);overflow:auto}
+#allDlg .wq-all{margin-top:18px;max-width:none}
+#allDlg .wq-all li.hl{background:rgba(122,30,34,.06)}
+@media (max-width:760px){
+  :root{--navh:56px}
+  .topnav .ph{inset:6px 12px auto 20px}
+}
+
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
 </style>
 </head>
@@ -454,13 +528,12 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
       <label><span class="fl">名字</span><input class="fi" id="fDonor" maxlength="24" placeholder="你希望被記得的名字" autocomplete="nickname"></label>
       <fieldset class="flv"><legend class="fl" id="flvLegend">風味</legend><div id="flavorOpts"></div></fieldset>
       <label style="position:relative"><span class="fl">獻詞</span><textarea class="fi" id="fMsg" maxlength="1000" placeholder="寫給他的話。越誠實，越好入口。"></textarea><span class="cnt" id="fCount">0 / 1000</span></label>
+      <div class="imgfld"><span class="fl" id="fImgLbl">附圖（選填，10 MB 內）</span><button type="button" class="pick" id="fImgBtn" aria-describedby="fImgLbl"><span id="fImgTxt">尚未附圖</span><b>選擇圖片</b></button><div class="thumb" id="fThumb" hidden><img id="fThumbImg" alt="已附上的圖"><span>已附上一張圖</span><button type="button" class="lnk u sub-w" id="fImgDel">移除</button></div></div>
       <label><span class="fl">繪者（附圖時必填）</span><input class="fi" id="fArtist" maxlength="24" placeholder="繪者的名字"></label>
-      <div class="thumb" id="fThumb" hidden><img id="fThumbImg" alt="已附上的圖"><span>已附上一張圖</span><button type="button" class="lnk u sub-w" id="fImgDel">移除</button></div>
       <input type="file" id="fImg" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
       <input class="hp" id="fHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="f-act">
         <button type="submit" class="cta" id="fSubmit" style="color:var(--red)">封蠟，送進館藏　→</button>
-        <button type="button" class="lnk u sub-w" id="fImgBtn">附上一張圖</button>
         <button type="button" class="lnk u sub-w m-only" id="pvOpen">預覽這一頁</button>
       </div>
       <p class="f-quota" id="fQuota"></p>
@@ -513,8 +586,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
     <h2 class="h2big" style="font-size:clamp(46px,4.5vw,64px)">私房竊語</h2>
     <div id="whisperBox"></div>
     <div class="wq-nav"><button type="button" id="wOld">← 較舊</button><span class="mono sub-w" style="font-size:13px" id="wPos"></span><button type="button" id="wNew">較新 →</button><span class="tip m-only">左右滑動翻看</span></div>
-    <div class="wq-links"><button type="button" class="lnk" id="askOpen">寫一張點餐單</button><button type="button" class="lnk sub-w" id="allBtn" aria-expanded="false">查看全部回覆</button></div>
-    <ul class="wq-all" id="wAll" hidden></ul>
+    <div class="wq-links"><button type="button" class="lnk" id="askOpen">寫一張點餐單</button><button type="button" class="lnk sub-w" id="allBtn" aria-haspopup="dialog">查看全部回覆</button></div>
   </div>
   <div class="k billside" id="bill">
     <div class="receipt" id="receipt"></div>
@@ -539,6 +611,13 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
   </div>
 </dialog>
 
+<dialog id="allDlg" aria-labelledby="allH">
+  <div class="dlg" style="position:relative">
+    <button type="button" class="x" data-close aria-label="關閉">×</button>
+    <h2 id="allH">全部回覆</h2><p class="it" lang="it">Tutte le risposte</p>
+    <ul class="wq-all" id="wAll"></ul>
+  </div>
+</dialog>
 <dialog id="askDlg" aria-labelledby="askH">
   <div class="dlg" style="position:relative">
     <button type="button" class="x" data-close aria-label="關閉">×</button>
@@ -1002,7 +1081,7 @@ async function submitOffer(e) {
     const sp = normSpec(d.specimen);
     if (sp) { if (!sp.image && imgData) sp._local = imgData; remote.unshift(sp); compose(); pvSealed = sp; store.set('g_lastNo', pad3(numOf(sp.id))); }
     quotaAdd('g_offerQuota'); store.set('g_offered', store.get('g_offered', 0) + 1);
-    $('#offerForm').reset(); imgData = ''; $('#fThumb').hidden = true; $('#fCount').textContent = '0 / 1000'; renderFlavorOpts();
+    $('#offerForm').reset(); imgData = ''; $('#fThumb').hidden = true; $('#fImgBtn').hidden = false; $('#fCount').textContent = '0 / 1000'; renderFlavorOpts();
     toast(sp ? `已封蠟，收進館藏第 ${pad3(numOf(sp.id))} 號。` : '已寫入館藏。');
     paintPreview(); renderArchive(); paintBill(); paintOfferQuota();
     if (isM()) flipOffer(true);
@@ -1018,7 +1097,7 @@ function flipOffer(on) {
 }
 /* ========== V 館藏陳列 ========== */
 let filter = '全部', sortMode = 'time', sortDir = 1, shuffleSeed = 1, curId = null;
-const PAGE = () => (matchMedia('(max-width:760px)').matches ? 6 : 8);
+const PAGE = () => (matchMedia('(max-width:760px)').matches ? 6 : (innerHeight < 780 ? 6 : 8));
 let shown = 8;
 const liked = new Set(store.get('g_liked', []));
 const viewed = new Set(store.get('g_viewed', []));
@@ -1053,7 +1132,7 @@ function renderView(sp) {
   $('#spNo').textContent = pad3(numOf(sp.id));
   $('#spName').textContent = sp.donor;
   $('#spMeta').textContent = [sp.category, FLAVOR_META[sp.category].name, dateOf(sp.timestamp) ? `封存 ${dateOf(sp.timestamp)}` : ''].filter(Boolean).join(' · ');
-  $('#spMsg').textContent = sp.message;
+  $('#spMsg').textContent = sp.message; $('#spMsg').classList.remove('open');
   const img = sp.image || sp._local || '';
   $('#spImg').hidden = !img; if (img) { $('#spImg').src = img; $('#spImg').alt = `${sp.donor} 附上的圖`; }
   $('#spArt').hidden = !sp.artist; $('#spArt').textContent = sp.artist ? `繪者　${sp.artist}` : '';
@@ -1065,6 +1144,12 @@ function renderView(sp) {
   const cb = el('button', { class: 'lnk sub-w', type: 'button', 'aria-expanded': 'false', text: '翻到美食家摘記' });
   cb.addEventListener('click', () => { const h = $('#spCrit').hidden; $('#spCrit').hidden = !h; cb.setAttribute('aria-expanded', String(h)); cb.textContent = h ? '闔上摘記' : '翻到美食家摘記'; });
   act.append(hb, cb);
+  requestAnimationFrame(() => {
+    const m = $('#spMsg'); if (isM() || m.scrollHeight <= m.clientHeight + 2) return;
+    const xb = el('button', { class: 'lnk sub-w', type: 'button', text: '讀完獻詞' });
+    xb.addEventListener('click', () => { const o = m.classList.toggle('open'); xb.textContent = o ? '收起獻詞' : '讀完獻詞'; });
+    act.append(xb);
+  });
   paintBill();
 }
 function renderIndex() {
@@ -1129,7 +1214,10 @@ function renderWhisper() {
   if (!qa.length) { box.append(el('p', { class: 'wq-who', text: '尚無回覆' }), el('p', { class: 'wq-a long', text: online() ? '廚房還沒有回覆任何單子。' : '點餐單尚未開張。' })); $('#wPos').textContent = ''; $('#allBtn').hidden = true; return; }
   $('#allBtn').hidden = false;
   wi = (wi + qa.length) % qa.length; const q = qa[wi];
-  box.append(el('p', { class: 'wq-who', text: `${q.name || '未署名'} 問` }), el('p', { class: 'wq-q', text: q.question }), el('p', { class: 'wq-a' + (q.answer.length > 40 ? ' long' : ''), text: q.answer }));
+  const cut = (t, n) => (t.length > n ? t.slice(0, n).replace(/[，。、！？\s]+$/, '') + '……' : t);
+  const QN = 48, AN = 72, longer = q.question.length > QN || q.answer.length > AN;
+  box.append(el('p', { class: 'wq-who', text: `${q.name || '未署名'} 問` }), el('p', { class: 'wq-q', text: cut(q.question, QN) }), el('p', { class: 'wq-a' + (Math.min(q.answer.length, AN) > 40 ? ' long' : ''), text: cut(q.answer, AN) }));
+  if (longer) box.append(el('button', { class: 'wq-more', type: 'button', text: '讀完整回覆', onclick: () => openAll(q.id) }));
   const hb = el('button', { class: 'heart', type: 'button', style: 'margin-top:14px', 'aria-pressed': String(likedQ.has(q.id)), 'aria-label': '與這則回覆共鳴' });
   hb.innerHTML = HEART; hb.append(document.createTextNode(`${q.resonances}　共鳴`));
   hb.addEventListener('click', () => { if (likedQ.has(q.id)) return; likedQ.add(q.id); store.set('g_likedQ', [...likedQ]); q.resonances++; if (online()) post({ action: 'resonateq', id: q.id }).catch(() => {}); hb.setAttribute('aria-pressed', 'true'); hb.lastChild.textContent = `${q.resonances}　共鳴`; });
@@ -1142,7 +1230,13 @@ function stepWhisper(d) {
 }
 function renderAll() {
   const ul = $('#wAll'); ul.textContent = '';
-  for (const q of qa) ul.append(el('li', {}, el('p', { class: 'q', text: `${q.name || '未署名'} 問：${q.question}` }), el('p', { class: 'a', text: q.answer })));
+  for (const q of qa) ul.append(el('li', { 'data-id': q.id }, el('p', { class: 'q', text: `${q.name || '未署名'} 問：${q.question}` }), el('p', { class: 'a', text: q.answer })));
+}
+function openAll(id) {
+  renderAll(); $('#allDlg').showModal();
+  $('#wAll').querySelectorAll('li').forEach(li => li.classList.toggle('hl', li.dataset.id === id));
+  const t = id && $('#wAll').querySelector(`li[data-id="${CSS.escape(id)}"]`);
+  if (t) t.scrollIntoView({ block: 'center' }); else $('#allDlg .dlg').scrollTop = 0;
 }
 async function loadQA() {
   if (!online()) { renderWhisper(); return; }
@@ -1253,15 +1347,15 @@ function init() {
   $('#fImgBtn').addEventListener('click', () => $('#fImg').click());
   $('#fImg').addEventListener('change', async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f) return;
-    try { imgData = await readImage(f); $('#fThumbImg').src = imgData; $('#fThumb').hidden = false; pvSealed = null; paintPreview(); toast('附了圖，記得寫上繪者。'); $('#fArtist').focus(); }
+    try { imgData = await readImage(f); $('#fThumbImg').src = imgData; $('#fThumb').hidden = false; $('#fImgBtn').hidden = true; pvSealed = null; paintPreview(); toast('附了圖，記得寫上繪者。'); $('#fArtist').focus(); }
     catch (err) { toast(err.message === 'size' ? '圖片太大了，請小於 10 MB。' : '這個檔案不是圖片。'); }
     e.target.value = '';
   });
-  $('#fImgDel').addEventListener('click', () => { imgData = ''; $('#fThumb').hidden = true; paintPreview(); });
+  $('#fImgDel').addEventListener('click', () => { imgData = ''; $('#fThumb').hidden = true; $('#fImgBtn').hidden = false; paintPreview(); });
   $('#moreBtn').addEventListener('click', () => { shown += PAGE(); renderIndex(); });
   $('#wOld').addEventListener('click', () => { wi++; renderWhisper(); });
   $('#wNew').addEventListener('click', () => { wi--; renderWhisper(); });
-  $('#allBtn').addEventListener('click', (e) => { const h = $('#wAll').hidden; $('#wAll').hidden = !h; e.currentTarget.setAttribute('aria-expanded', String(h)); e.currentTarget.textContent = h ? '收起全部回覆' : '查看全部回覆'; });
+  $('#allBtn').addEventListener('click', () => openAll(null));
   $('#askOpen').addEventListener('click', () => { paintAskQuota(); $('#askDlg').showModal(); });
   $('#askForm').addEventListener('submit', sendAsk);
   $('#rulesLink').addEventListener('click', openRules); $('#rulesBtn2').addEventListener('click', openRules);
