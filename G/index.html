@@ -796,17 +796,64 @@ html.solo #askDlg .x{display:none}
 .solo-links a.sub{color:var(--sub-w)}
 @media (max-width:760px){html.solo body{background:var(--paper);padding:72px 12px 28px;justify-content:flex-start}html.solo body::before{display:none}html.solo #askDlg{box-shadow:none;outline:0;max-width:100%}.solo-top a:last-child{color:var(--sub-w)}}
 
+
+/* ===== 第十二輪：B 加回的功能 ===== */
+#gSplash .sp-sl{left:calc(var(--padx) + clamp(150px,13vw,200px))}
+@media (max-width:760px){#gSplash .sp-sl{left:140px}}
+.stage .lb{transform-box:fill-box;transform-origin:50% 62%}
+.stage .fork,.stage .knife{transform-box:fill-box;transform-origin:50% 100%}
+#cutFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4;mix-blend-mode:difference;overflow:visible}
+#cutFx .guide{fill:none;stroke:#fff;stroke-width:1.2;stroke-dasharray:5 6;stroke-linecap:round;opacity:.7;animation:gGuide 1.6s linear infinite}
+@keyframes gGuide{to{stroke-dashoffset:-22}}
+#lungZone{position:absolute;z-index:5;pointer-events:none;touch-action:pan-y;border-radius:40%;outline:0}
+#stage.lifted #lungZone{pointer-events:auto;cursor:crosshair}
+#lungZone:focus-visible{box-shadow:0 0 0 1px var(--red)}
+#cutHint,#lungWhisper{position:absolute;z-index:5;margin:0;transform:translateX(-50%);white-space:nowrap;pointer-events:none;mix-blend-mode:difference;color:#fff;font-family:var(--mincho);letter-spacing:.14em;opacity:0;transition:opacity .5s var(--ease)}
+#cutHint{font-size:13px}
+#stage.lifted #cutHint.show{opacity:.8}
+#lungWhisper{font-size:clamp(15px,1.5vw,19px)}
+#lungWhisper.on{opacity:1}
+#gDust{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:70}
+.topnav .nl a[aria-current="true"],.topnav .nr a[aria-current="true"]{text-decoration:none}
+.topnav .slider{position:absolute;left:0;height:1px;background:currentColor;pointer-events:none;opacity:0;transform-origin:0 0;transition:transform .38s cubic-bezier(.23,1,.32,1),width .38s cubic-bezier(.23,1,.32,1),opacity .2s}
+.topnav .nl .slider{color:var(--ink)}.topnav .nr .slider{color:var(--bone)}
+.fs-pick{display:inline-flex;gap:6px}
+.fs-pick button{min-width:44px;min-height:36px;background:none;border:1px solid rgba(22,20,19,.25);font-family:var(--mincho);font-size:14px;color:var(--sub-w)}
+.fs-pick button[aria-pressed="true"]{border-color:var(--red);color:var(--ink)}
+html[data-fs="s"] :is(.qtext,.ans,.pv-msg,.ingr,.note .b,#spMsg,#spCritB,#whisperBox,.wq-all,.receipt,.h-msg,.h-crit,.fi,.dlg ol,.ask-sub,.idx){zoom:.9}
+html[data-fs="l"] :is(.qtext,.ans,.pv-msg,.ingr,.note .b,#spMsg,#spCritB,#whisperBox,.wq-all,.receipt,.h-msg,.h-crit,.fi,.dlg ol,.ask-sub,.idx){zoom:1.15}
+#cardDlg .card-tip{margin:8px 0 0;font-family:var(--hei);font-size:12px;color:var(--sub-w)}
+#cardDlg .acts{flex-wrap:wrap;gap:8px 18px}
+.gif-note{margin:6px 0 0;font-family:var(--hei);font-size:12px;line-height:1.6;color:var(--sub-w)}
+.pv-acts{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center}
+.pv-msg.full{display:block;-webkit-line-clamp:unset;overflow:visible}
+.pv-more{display:inline-block;margin-top:6px;background:none;border:0;padding:6px 0;min-height:32px;font-family:var(--hei);font-size:13px;color:var(--rose);text-decoration:underline;text-underline-offset:5px}
+.srch-row{margin:0 0 10px}
+.srch{width:min(320px,100%);min-height:40px;padding:6px 2px;background:none;border:0;border-bottom:1px solid var(--rule-k,rgba(233,226,211,.25));color:var(--bone);font-family:var(--mincho);font-size:15px;letter-spacing:.06em;outline:0}
+.srch::placeholder{color:var(--sub-k);opacity:.75}
+.srch:focus{border-bottom-color:var(--rose)}
+#holoDlg .h-act{flex-wrap:wrap}
+#holoDlg .h-stat{font-family:var(--hei);font-size:12px;letter-spacing:.12em;color:var(--sub-k)}
+#holoDlg .holo img{transition:filter .7s var(--ease)}
+#holoDlg .holo.preserved img{filter:grayscale(1) sepia(.35) contrast(1.06) brightness(.94)}
+@media (min-width:761px) and (max-height:800px){#receipt.receipt{line-height:1.48;padding-top:16px;padding-bottom:30px}}
+.bill-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
+.ask-sub{margin:10px 0 4px;font-family:var(--hei);font-size:13px;line-height:1.7;color:var(--sub-w)}
+.ask-sub a{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+#askDlg .cnt{display:block;margin-top:4px;text-align:right;font-family:var(--hei);font-size:12px;color:var(--sub-w);font-variant-numeric:lining-nums tabular-nums}
+
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
 </style>
 </head>
 <body>
 <div id="gSplash" role="dialog" aria-modal="true" aria-label="入席">
-  <div class="sp-h sp-l"><p class="sp-yr">封存年份<b id="spYr">1900</b></p><p class="sp-ch" aria-hidden="true">入</p><p class="sp-it" lang="it">Reperti e spoglie</p></div>
+  <div class="sp-h sp-l"><p class="sp-yr">封存年份<b id="spYr">1900</b></p><p class="sp-yr sp-sl">切片編號<b id="spSl">0000</b></p><p class="sp-ch" aria-hidden="true">入</p><p class="sp-it" lang="it">Reperti e spoglie</p></div>
   <div class="sp-h sp-r"><p class="sp-note">他不愛人，而是保存人。<br>今夜的餐桌已經擺好。</p><p class="sp-ch" aria-hidden="true">席</p><p class="sp-m">建議以電腦開啟，餐桌會擺得更完整。</p><button type="button" class="sp-go" id="spGo">入席　→</button></div>
   <svg class="sp-crack" viewBox="0 0 40 1000" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M20 0 L24 120 L15 210 L27 330 L18 450 L25 560 L14 690 L23 800 L17 900 L21 1000"/></svg>
 </div>
 <div id="gFx" aria-hidden="true"><canvas id="gSpore"></canvas><div id="gPara"></div></div>
 <div id="sealFx" hidden aria-hidden="true"></div>
+<canvas id="gDust" aria-hidden="true"></canvas>
 <header class="topnav">
   <a class="logo" href="#overture" aria-label="標本與殘骸：回到頁首"><svg class="lg" viewBox="0 0 64 64" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M46.88 11.15Q46.48 10.79 45.82 10.59Q45.16 10.39 44.49 10.41Q43.83 10.43 39.51 11.01Q35.19 11.59 23.85 12.84Q12.50 14.08 8.68 14.34Q4.86 14.61 4.36 14.69Q3.86 14.77 3.42 14.95Q2.98 15.13 2.55 15.57Q2.13 16.01 1.97 16.49Q1.81 16.98 1.83 17.38Q1.85 17.78 1.97 18.12Q2.09 18.46 2.53 18.90Q2.98 19.35 3.62 19.53Q4.26 19.71 8.32 19.49Q12.38 19.27 19.37 18.64Q26.36 18.02 28.46 17.76Q30.57 17.50 30.84 17.54Q31.10 17.58 28.32 19.91Q25.55 22.24 23.54 24.43Q21.54 26.62 20.89 27.46Q20.25 28.30 19.29 29.85Q18.32 31.40 17.68 32.70Q17.04 34.01 16.59 35.29Q16.15 36.58 15.91 37.72Q15.67 38.87 15.63 40.36Q15.59 41.84 15.69 42.71Q15.79 43.57 16.11 44.61Q16.43 45.66 16.82 46.40Q17.20 47.14 17.78 47.95Q18.36 48.75 18.96 49.37Q19.57 50.00 20.59 50.74Q21.62 51.48 22.74 52.03Q23.87 52.57 24.89 52.87Q25.91 53.17 27.32 53.37Q28.73 53.57 29.85 53.59Q30.98 53.61 32.60 53.45Q34.23 53.29 35.62 52.95Q37.00 52.61 37.86 52.29Q38.73 51.97 39.81 51.34Q40.90 50.72 41.68 50.00Q42.46 49.27 42.89 48.63Q43.31 47.99 43.57 47.18Q43.83 46.38 43.79 45.46Q43.75 44.53 43.37 43.63Q42.99 42.73 42.22 41.80Q41.46 40.88 40.82 40.36Q40.17 39.83 38.67 38.91Q37.16 37.99 37.26 37.91Q37.36 37.82 39.23 37.36Q41.10 36.90 41.24 37.02Q41.38 37.14 41.74 38.17Q42.10 39.19 42.52 40.03Q42.95 40.88 43.85 42.16Q44.75 43.45 45.74 44.39Q46.72 45.34 47.31 45.72Q47.89 46.10 48.75 46.52Q49.62 46.94 50.70 47.24Q51.78 47.55 52.45 47.65Q53.11 47.75 53.83 47.77Q54.56 47.79 55.46 47.69Q56.36 47.59 57.33 47.35Q58.29 47.10 58.93 46.84Q59.58 46.58 60.22 46.12Q60.86 45.66 61.28 45.12Q61.71 44.57 61.93 43.91Q62.15 43.25 62.09 42.38Q62.03 41.52 61.89 41.12Q61.75 40.72 61.45 40.24Q61.14 39.75 60.64 39.25Q60.14 38.75 59.66 38.47Q59.18 38.19 58.69 38.09Q58.21 37.99 57.73 38.05Q57.25 38.11 56.87 38.31Q56.48 38.51 56.14 38.89Q55.80 39.27 55.64 39.67Q55.48 40.07 55.48 40.56Q55.48 41.04 55.66 41.48Q55.84 41.92 55.76 42.06Q55.68 42.20 54.50 42.26Q53.31 42.32 52.31 42.04Q51.30 41.76 50.54 41.28Q49.78 40.80 48.85 39.75Q47.93 38.71 47.45 37.70Q46.96 36.70 46.50 35.33Q46.04 33.97 45.68 33.35Q45.32 32.72 44.73 32.24Q44.15 31.76 43.43 31.54Q42.71 31.32 42.18 31.32Q41.66 31.32 40.68 31.50Q39.69 31.68 35.43 32.72Q31.18 33.77 30.17 34.23Q29.17 34.69 28.87 34.97Q28.57 35.25 28.30 35.68Q28.04 36.10 27.92 36.60Q27.80 37.10 27.82 37.52Q27.84 37.95 27.94 38.29Q28.04 38.63 28.30 39.03Q28.57 39.43 29.21 39.95Q29.85 40.48 32.12 41.58Q34.39 42.69 35.86 43.61Q37.32 44.53 37.72 44.92Q38.13 45.30 38.23 45.50Q38.33 45.70 38.15 45.92Q37.97 46.14 37.60 46.38Q37.24 46.62 35.92 47.14Q34.59 47.67 33.41 47.89Q32.22 48.11 30.92 48.15Q29.61 48.19 28.30 48.01Q27.00 47.83 26.05 47.51Q25.11 47.18 24.17 46.60Q23.22 46.02 22.76 45.54Q22.30 45.06 21.86 44.25Q21.41 43.45 21.23 42.67Q21.05 41.88 21.01 41.18Q20.97 40.48 21.21 39.13Q21.46 37.78 22.20 35.98Q22.94 34.17 24.41 32.00Q25.87 29.83 26.74 28.85Q27.60 27.86 29.03 26.48Q30.45 25.09 32.82 23.24Q35.19 21.39 37.82 19.83Q40.46 18.26 42.81 17.20Q45.16 16.13 45.94 15.69Q46.72 15.25 47.14 14.69Q47.57 14.12 47.65 13.84Q47.73 13.56 47.73 13.08Q47.73 12.60 47.51 12.05Q47.29 11.51 46.88 11.15Z"/></svg></a>
   <nav class="nl" aria-label="章節">
@@ -837,6 +884,10 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
       <button type="button" id="waxBtn" aria-describedby="candleLine">點一滴蠟淚<b id="waxNum">128</b></button>
       <p id="candleLine" aria-live="polite"></p>
     </div>
+    <svg id="cutFx" aria-hidden="true"></svg>
+    <div id="lungZone" role="button" tabindex="-1" aria-label="用刀劃開盤中的肺"></div>
+    <p id="cutHint" aria-hidden="true">沿著虛線，劃開它。</p>
+    <p id="lungWhisper" aria-live="polite"></p>
   </div>
 </section>
 
@@ -899,7 +950,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
     <div class="note"><p class="t">美食家摘記</p><p class="b" id="pvNote">封蠟之後，由他親自寫上。</p></div>
     </div>
     <div class="book-nav" id="bookNav" hidden><button type="button" id="bkPrev">← 上一頁</button><span class="pg" id="bkPg"></span><button type="button" id="bkNext">下一頁 →</button></div>
-    <button type="button" class="lnk u sub-k pv-dl" id="pvDl" hidden>下載這道菜的菜單卡</button>
+    <div class="pv-acts"><button type="button" class="lnk u sub-k pv-dl" id="pvDl" hidden>下載這道菜的菜單卡</button><button type="button" class="lnk u sub-k pv-dl" id="pvFind" hidden>在館藏中找到這一枚</button></div>
     <div class="pv-back m-only"><button type="button" class="cta" id="pvBack" style="color:var(--rose)">回去修改</button></div>
   </div>
 </section>
@@ -922,6 +973,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
   <div id="spBack" aria-hidden="true"></div>
   <div class="k pad">
     <p class="eyebrow arch-m m-only">V　館藏陳列</p>
+    <div class="srch-row"><input type="search" id="qDonor" class="srch" placeholder="搜尋贈禮者的名字" aria-label="依名字搜尋標本" maxlength="24" autocomplete="off"></div>
     <div class="ctl-row" id="filters" role="group" aria-label="依風味篩選"></div>
     <div class="ctl-row" id="sorts" role="group" aria-label="排序" style="margin-top:4px"></div>
     <ol class="idx" id="idx"></ol>
@@ -941,7 +993,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
   <div class="k billside" id="bill">
     <div class="receipt" id="receipt" data-tilt></div>
     <p class="bill-it it" lang="it">Nulla si perde, tutto si conserva.</p>
-    <button type="button" class="lnk u bill-dl" id="billMenu">下載今晚的菜單卡</button>
+    <div class="bill-acts"><button type="button" class="lnk u bill-dl" id="billMenu">下載今晚的菜單卡</button><button type="button" class="lnk u bill-dl" id="billAgain">再來一次 ↻</button></div>
     <p class="bill-foot">Vano Gravari 生誕　非官方粉絲網站</p>
   </div>
 </section>
@@ -957,6 +1009,7 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
       <li>附圖時請寫上繪者；未經同意的圖請勿上傳。</li>
       <li>點餐單送出後不會立刻公開，等他寫好回覆才會出現在私房竊語。</li>
     </ol>
+    <div class="row"><span>字級</span><span class="fs-pick" role="group" aria-label="字級"><button type="button" data-fs="s" aria-pressed="false">小</button><button type="button" data-fs="m" aria-pressed="true">中</button><button type="button" data-fs="l" aria-pressed="false">大</button></span></div>
     <div class="row"><span>燭火聲景</span><button type="button" class="tog snd" id="soundBtn" aria-pressed="true">開啟</button></div>
     <div class="row"><span>畫面動態</span><button type="button" class="tog" id="motionBtn" aria-pressed="true">開啟</button></div>
     <p class="hint" id="rmHint" hidden>你的裝置已設定「減少動態效果」，本站會跟著放慢。要改回，請到系統設定的輔助使用中調整。</p>
@@ -976,8 +1029,9 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
   <div class="dlg" style="position:relative">
     <button type="button" class="x" data-close aria-label="關閉">×</button>
     <h2 id="askH">點餐單</h2><p class="it" lang="it">La comanda</p>
+    <p class="ask-sub">想問美食家的事，寫在單子遞進廚房。回覆後會收錄於<a href="menu.html" target="_blank" rel="noopener">「已回覆的點餐單」</a>。</p>
     <form id="askForm" novalidate>
-      <label><span class="fl">想問他的事</span><textarea class="fi" id="aQ" maxlength="300" placeholder="一張單子只寫一個問題。"></textarea></label>
+      <label><span class="fl">想問他的事</span><textarea class="fi" id="aQ" maxlength="300" placeholder="一張單子只寫一個問題。"></textarea><span class="cnt" id="aCount">0 / 300</span></label>
       <label><span class="fl">署名（可留白）</span><input class="fi" id="aName" maxlength="24" placeholder="不寫就是未署名"></label>
       <input class="hp" id="aHp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="f-act"><button type="submit" class="cta" id="aSend" value="send" style="color:var(--red)">遞進廚房　→</button><span class="hint" id="aQuota"></span></div>
@@ -1011,13 +1065,14 @@ body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-dura
     <h2 id="cardH">圖卡</h2>
     <div class="opt" id="cardOpt" hidden></div>
     <img id="cardImg" alt="圖卡預覽">
-    <div class="acts"><button type="button" class="cta" id="cardSave" style="color:var(--red)">存下圖卡　→</button><button type="button" class="lnk u sub-w" id="cardShare" hidden>分享</button></div>
+    <div class="acts"><button type="button" class="cta" id="cardSave" style="color:var(--red)">存下圖卡　→</button><button type="button" class="lnk u sub-w" id="cardShare" hidden>分享</button><button type="button" class="lnk u sub-w" id="cardCopy" hidden>複製圖片</button><button type="button" class="lnk u sub-w" id="cardCopyTxt" hidden>複製文字</button></div>
+    <p class="card-tip">也可以長按或右鍵點圖片儲存。</p>
   </div>
 </dialog>
 <dialog id="holoDlg" aria-label="放大檢視標本">
   <button type="button" class="x" data-close aria-label="關閉">×</button>
   <div class="holo" id="holoCard" data-tilt></div>
-  <div class="h-act"><button type="button" class="lnk u" id="holoDl">下載菜單卡</button><button type="button" class="lnk u" data-close>闔上</button></div>
+  <div class="h-act"><span class="h-stat" id="holoStat" hidden>防腐封存中</span><button type="button" class="lnk u" id="holoScope" hidden>顯示原色</button><button type="button" class="lnk u" id="holoDl">下載菜單卡</button><button type="button" class="lnk u" data-close>闔上</button></div>
 </dialog>
 <dialog id="vidDlg" aria-label="播放影片">
   <div class="dlg" style="position:relative">
@@ -1285,15 +1340,16 @@ const L_D = 'M134 52 C122 42 104 50 94 68 C76 100 62 150 58 198 C55 236 62 262 8
 const R_D = 'M186 52 C198 42 216 50 226 68 C244 100 258 150 262 198 C265 236 258 262 238 270 C222 276 206 274 196 266 C190 254 196 244 190 234 C182 224 172 216 172 200 C172 180 174 158 170 138 C166 120 170 92 178 66 C180 58 182 54 186 52 Z';
 const BR = 'M160 92 C150 102 138 112 124 122 M160 92 C170 102 182 110 196 118 M124 122 C112 132 100 146 92 166 M124 122 C118 146 114 176 114 210 M114 176 C102 194 94 214 92 238 M196 118 C208 130 220 146 226 166 M196 118 C200 144 204 170 202 200 M202 170 C214 188 222 208 224 230';
 const NS = 'vector-effect="non-scaling-stroke"';
-function clocheInner(ink, acc, crack) {
+function clocheInner(ink, acc, crack, cid) {
   return `<ellipse cx="720" cy="690" rx="300" ry="36" fill="none" stroke="${ink}" stroke-opacity=".7" stroke-width="1.3" ${NS}/>
 <ellipse cx="720" cy="688" rx="204" ry="22.3" fill="none" stroke="${ink}" stroke-opacity=".35" stroke-width="1" ${NS}/>
-<g transform="translate(598.4 452) scale(0.76)" fill="none" stroke-linecap="round">
+${cid ? `<g class="fork" fill="none" stroke="${ink}" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"><path d="M392 612 V640 M400 612 V640 M408 612 V640 M392 640 Q400 652 408 640 M400 648 V738" ${NS}/></g><g class="knife" fill="none" stroke="${ink}" stroke-opacity=".55" stroke-width="1.1" stroke-linecap="round"><path d="M1040 606 C1049 618 1050 640 1046 662 L1040 662 Z M1040 662 V738" ${NS}/></g>` : ''}
+<g transform="translate(598.4 452) scale(0.76)" fill="none" stroke-linecap="round"><g class="lb">
 <path d="M160 10 V92" stroke="${ink}" stroke-width="1.6" ${NS}/>
 <path d="M154 34 H166 M154 50 H166 M154 66 H166 M154 82 H166" stroke="${ink}" stroke-width="1" stroke-opacity=".55" ${NS}/>
 <path d="${L_D}" stroke="${ink}" stroke-width="1.6" fill="${acc}" fill-opacity=".1" ${NS}/>
 <path d="${R_D}" stroke="${ink}" stroke-width="1.6" fill="${acc}" fill-opacity=".1" ${NS}/>
-<path d="${BR}" stroke="${acc}" stroke-width="1.3" stroke-opacity=".9" ${NS}/></g>
+<path d="${BR}" stroke="${acc}" stroke-width="1.3" stroke-opacity=".9" ${NS}/>${cid ? `<clipPath id="lc${cid}"><path d="${L_D}"/><path d="${R_D}"/></clipPath><g class="scars" clip-path="url(#lc${cid})" data-acc="${acc}"></g>` : ''}</g></g>
 <g class="dome"><g transform="translate(390 380) scale(1.1)" fill="none" stroke="${ink}" stroke-linecap="round">
 <path d="M60 286 L60 156 C60 74 168 26 300 26 C432 26 540 74 540 156 L540 286" stroke-width="1.3" stroke-opacity=".8" fill="${ink}" fill-opacity=".05" ${NS}/>
 <path d="M300 26 V17" stroke-width="1.3" ${NS}/><circle cx="300" cy="10" r="7" stroke-width="1.3" ${NS}/>
@@ -1302,7 +1358,7 @@ function clocheInner(ink, acc, crack) {
 ${crack ? `<path class="crack" d="M812 419 L826 453 L817 481 L841 514 L833 544 L858 584 M833 544 L812 567" fill="none" stroke="${ink}" stroke-width="1" stroke-opacity=".8" pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"/>` : ''}</g>`;
 }
 function clocheSVG(cls, vb, tf, ink, acc, crack) {
-  return `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="${tf}">${clocheInner(ink, acc, crack)}</g></svg>`;
+  return `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g transform="${tf}">${clocheInner(ink, acc, crack, cls + (crack ? 'R' : 'L'))}</g></svg>`;
 }
 function buildStage() {
   const DK = ['0 0 1440 900', 'translate(720 560) scale(1.2) translate(-720 -558)'];
@@ -1324,6 +1380,7 @@ function overture() {
   document.querySelectorAll('#stage .dome').forEach(d => { d.style.transform = `translateY(${-e * 300}px)`; d.style.opacity = String(1 - e * .55); });
   document.querySelectorAll('#stage .crack').forEach(c => { c.style.strokeDashoffset = String(e * 1); });
   $('#ovHint').style.opacity = String(1 - Math.min(1, p * 3));
+  if (MODE === 'main') { $('#stage').classList.toggle('lifted', e > .6); layoutLungs(); }
 }
 
 /* 蠟淚（全站累計） */
@@ -1495,7 +1552,7 @@ function flipOffer(on) {
   if (isM()) $('#offer').scrollIntoView({ behavior: 'auto' });
 }
 /* ========== V 館藏陳列 ========== */
-let filter = '全部', sortMode = 'time', sortDir = 1, shuffleSeed = 1, curId = null;
+let donorQ = '', filter = '全部', sortMode = 'time', sortDir = 1, shuffleSeed = 1, curId = null;
 const PAGE = () => (matchMedia('(max-width:760px)').matches ? 6 : (innerHeight < 780 ? 6 : 8));
 let shown = 8;
 const liked = new Set(store.get('g_liked', []));
@@ -1505,7 +1562,7 @@ function flushRes() { if (!online()) { resPending = {}; return; } for (const [id
 function rng(seed) { let s = seed % 2147483647; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
 const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
 function shelfList() {
-  let list = specimens.filter(s => filter === '全部' || s.category === filter);
+  let list = specimens.filter(s => (filter === '全部' || s.category === filter) && (!donorQ || String(s.donor).toLowerCase().includes(donorQ)));
   if (sortMode === 'time') list.sort((a, b) => (numOf(a.id) - numOf(b.id)) * sortDir);
   else if (sortMode === 'res') list.sort((a, b) => (b.resonances - a.resonances) * sortDir || numOf(a.id) - numOf(b.id));
   else { const r = rng(shuffleSeed * 9973 + 17); list = list.map(s => [r(), s]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }
@@ -1522,7 +1579,7 @@ function renderControls() {
 function resonate(sp) {
   if (!liked.has(sp.id)) { liked.add(sp.id); store.set('g_liked', [...liked]); }
   resTotal++; store.set('g_resTotal', resTotal); sp.resonances++;
-  resPending[sp.id] = (resPending[sp.id] || 0) + 1; clearTimeout(resTimer); resTimer = setTimeout(flushRes, 1500);
+  resPending[sp.id] = (resPending[sp.id] || 0) + 1; clearTimeout(resTimer); flushRes();
   paintBill(); return true;
 }
 function renderView(sp) {
@@ -1541,7 +1598,7 @@ function renderView(sp) {
   if (!liked.size && !store.get('g_resHint', false)) hb.classList.add('hint');
   hb.addEventListener('click', () => { if (resonate(sp)) { store.set('g_resHint', true); hb.classList.remove('hint'); hb.setAttribute('aria-pressed', 'true'); hb.lastChild.textContent = `${sp.resonances}　共鳴`; bump(hb); renderIndex(); } });
   const cb = el('button', { class: 'lnk sub-w', type: 'button', 'aria-expanded': 'false', text: '翻到美食家摘記' });
-  cb.addEventListener('click', () => { const h = $('#spCrit').hidden; $('#spCrit').hidden = !h; cb.setAttribute('aria-expanded', String(h)); cb.textContent = h ? '闔上摘記' : '翻到美食家摘記'; });
+  cb.addEventListener('click', () => { const h = $('#spCrit').hidden; if (h) $('#spCritB').textContent = pickCrit(sp); $('#spCrit').hidden = !h; cb.setAttribute('aria-expanded', String(h)); cb.textContent = h ? '闔上摘記' : '翻到美食家摘記'; });
   act.append(hb, cb, el('button', { class: 'lnk sub-w', type: 'button', text: '放大檢視', onclick: () => openHolo(sp) }), el('button', { class: 'lnk sub-w', type: 'button', text: '下載菜單卡', onclick: () => openMenuCard(sp) }));
   requestAnimationFrame(() => {
     const m = $('#spMsg'); if (isM() || m.scrollHeight <= m.clientHeight + 2) return;
@@ -1564,7 +1621,7 @@ function renderIndex() {
   }
   const left = Math.max(0, list.length - shown);
   $('#moreBtn').hidden = left === 0; $('#moreLeft').textContent = `還有 ${left} 枚`;
-  if (!list.length) ol.append(el('li', {}, el('span', { class: 'n', text: '—' }), el('span', { class: 'who', text: '這個風味還沒有標本。' })));
+  if (!list.length) ol.append(el('li', {}, el('span', { class: 'n', text: '—' }), el('span', { class: 'who', text: donorQ ? '找不到這個名字的標本。' : '這個風味還沒有標本。' })));
 }
 function renderArchive() {
   renderControls();
@@ -1609,7 +1666,7 @@ let qa = [], wi = 0;
 const likedQ = new Set(store.get('g_likedQ', []));
 let resQ = {}, resQTimer;
 function flushResQ() { if (!online()) { resQ = {}; return; } for (const [id, n] of Object.entries(resQ)) for (let i = 0; i < n; i++) post({ action: 'resonateq', id }).catch(() => {}); resQ = {}; }
-function bump(b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+function bump(b) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); breathe(1.2); }
 addEventListener('pagehide', () => { clearTimeout(resTimer); clearTimeout(resQTimer); flushRes(); flushResQ(); });
 function renderWhisper() {
   const box = $('#whisperBox'); box.textContent = ''; const L = qOrder(qa);
@@ -1686,10 +1743,12 @@ function paintBill() {
       row('獻上標本', no ? `No.${no}` : (n ? `${n} 枚` : '尚未獻上'), !n),
       row('食譜閱覽', viewed.size ? `${viewed.size} 頁` : '尚未翻閱', !viewed.size),
       row('館藏共鳴', (resTotal || liked.size) ? `${resTotal || liked.size} 次` : '尚無', !(resTotal || liked.size)),
+      row('盤中肺葉', cutsN() ? `切開 ${cutsN()} 次` : '完好如初', !cutsN()),
       row('燭火蠟淚', drips ? `${drips} 滴` : '尚未點蠟', !drips),
       row('點餐單', a ? `${a} 張` : '尚未遞單', !a)),
     el('div', { class: 'blk end' }, '本店不收現金。', el('br'), '這筆帳，記在你的心上。'),
     el('p', { class: 'thx' }, el('a', { href: 'https://www.facebook.com/profile.php?id=61577089949676', target: '_blank', rel: 'noopener', text: '多謝款待', style: 'color:inherit' })));
+  const bm = $('#billMenu'); if (bm) bm.textContent = store.get('g_lastId', '') ? '下載今晚的菜單卡' : '去獻上標本';
 }
 
 /* ========== 共用 ========== */
@@ -1811,10 +1870,13 @@ function setupSplash() {
   if (MODE !== 'main' || reduced()) { sp.remove(); return; }
   document.body.classList.add('splash-on');
   const yr = $('#spYr'); let n = 0;
+  const sl = $('#spSl'), t0 = performance.now();
+  const slTick = (now) => { const q = Math.min(1, (now - t0) / 1300), k = 1 - Math.pow(1 - q, 3); if (sl) sl.textContent = String(Math.max(1, Math.round(k * 1101))).padStart(4, '0'); if (q < 1 && !sp.classList.contains('go')) requestAnimationFrame(slTick); };
+  requestAnimationFrame(slTick);
   const roll = setInterval(() => { n++; yr.textContent = n < 18 ? `19${String(Math.floor(Math.random() * 100)).padStart(2, '0')}` : '19??'; if (n >= 18) clearInterval(roll); }, 70);
   const enter = () => {
     if (sp.classList.contains('go')) return;
-    clearInterval(roll); yr.textContent = '19??'; chime(392);
+    clearInterval(roll); yr.textContent = '19??'; if (sl) sl.textContent = '1101'; chime(392);
     sp.classList.add('go'); document.body.classList.remove('splash-on');
     setTimeout(() => sp.remove(), 950);
   };
@@ -1929,6 +1991,9 @@ function fxApply() {
 function setupFx() {
   addEventListener('mousemove', (e) => { fxMouse.x = e.clientX; fxMouse.y = e.clientY; }, { passive: true });
   document.documentElement.addEventListener('mouseleave', () => { fxMouse.x = fxMouse.y = -9999; });
+  let tvT; const tv = (e) => { const t = e.touches && e.touches[0]; if (!t) return; fxMouse.x = t.clientX; fxMouse.y = t.clientY; clearTimeout(tvT); };
+  addEventListener('touchstart', tv, { passive: true }); addEventListener('touchmove', tv, { passive: true });
+  addEventListener('touchend', () => { clearTimeout(tvT); tvT = setTimeout(() => { fxMouse.x = fxMouse.y = -9999; }, 700); }, { passive: true });
   addEventListener('pointerdown', (e) => { if (e.button === 0 || e.button === undefined) spawnRipple(e.clientX, e.clientY); }, { passive: true });
   let pt = false; addEventListener('scroll', () => { if (pt) return; pt = true; requestAnimationFrame(() => { pt = false; paraTick(); }); }, { passive: true });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (fxRun) { fxResize(); buildPara(); } }, 200); });
@@ -1960,6 +2025,7 @@ async function showCard(title, draw, name, opts) {
   await fontsReady();
   cardName = name; cardRedraw = draw;
   $('#cardH').textContent = title; $('#cardOpt').hidden = !opts; if (opts) $('#cardOpt').innerHTML = opts;
+  $('#cardCopy').hidden = !(window.ClipboardItem && navigator.clipboard && navigator.clipboard.write); $('#cardCopyTxt').hidden = title !== '氣味標籤卡';
   await paintCard();
   if (!$('#cardDlg').open) $('#cardDlg').showModal();
 }
@@ -2217,6 +2283,8 @@ function paintRecipe(s, draft) {
   const slot = $('#pvCover'); slot.textContent = ''; const cov = coverEl(s); if (cov) slot.append(cov);
   $('#pvArt').hidden = !(s.artist && (s.image || s._local)); $('#pvArt').textContent = s.artist ? `圖｜${s.artist}` : '';
   $('#pvDl').hidden = draft; $('#pvDl').onclick = () => openMenuCard(s);
+  $('#pvFind').hidden = draft || !bookMode || !specimens.some(x => x.id === s.id); $('#pvFind').onclick = () => findInArchive(s);
+  fitPvMsg();
 }
 function setupBook() {
   $('#tabMine').addEventListener('click', () => setBook(false));
@@ -2246,7 +2314,7 @@ function setupTilt() {
   }
   const onOri = (e) => {
     if (reduced() || e.beta == null) return; gyro.on = true;
-    gyro.x = Math.max(-1, Math.min(1, (e.gamma || 0) / 30)); gyro.y = Math.max(-1, Math.min(1, ((e.beta || 0) - 45) / 30));
+    gyro.x = Math.max(-1, Math.min(1, (e.gamma || 0) / 30)); gyro.y = Math.max(-1, Math.min(1, ((e.beta || 0) - 45) / 30)); heroGyro();
     document.querySelectorAll('[data-tilt]').forEach(n => {
       const r = n.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; apply(n, -gyro.y * MAX * .7, gyro.x * MAX * .7);
       if (n.classList.contains('holo')) { n.style.setProperty('--hx', `${(50 + gyro.x * 40).toFixed(1)}%`); n.style.setProperty('--hy', `${(50 + gyro.y * 40).toFixed(1)}%`); }
@@ -2270,6 +2338,7 @@ function openHolo(sp) {
   const cov = coverEl(sp); if (cov) h.append(cov);
   if (sp.artist && (sp.image || sp._local)) h.append(el('p', { class: 'h-meta', text: `圖｜${sp.artist}` }));
   h.append(el('p', { class: 'h-msg', text: sp.message }), el('p', { class: 'h-crit', text: sp.critique || '他還在斟酌字句。' }));
+  const hasImg = !!h.querySelector('img'); h.classList.toggle('preserved', hasImg); $('#holoScope').hidden = !hasImg; $('#holoStat').hidden = !hasImg; $('#holoScope').textContent = '顯示原色'; $('#holoStat').textContent = '防腐封存中';
   h.style.transform = ''; $('#holoDlg').showModal();
 }
 
@@ -2337,7 +2406,7 @@ function qHeart(q, cls) {
   const hb = el('button', { class: 'heart' + (cls ? ' ' + cls : ''), type: 'button', 'data-qh': q.id, 'aria-pressed': String(likedQ.has(q.id)), 'aria-label': '與這則回覆共鳴' });
   hb.innerHTML = HEART; hb.append(document.createTextNode(`${q.resonances}　共鳴`));
   if (!likedQ.size && !store.get('g_resHint', false)) hb.classList.add('hint');
-  hb.addEventListener('click', () => { if (!likedQ.has(q.id)) { likedQ.add(q.id); store.set('g_likedQ', [...likedQ]); } store.set('g_resHint', true); q.resonances++; resQ[q.id] = (resQ[q.id] || 0) + 1; clearTimeout(resQTimer); resQTimer = setTimeout(flushResQ, 1500); hb.setAttribute('aria-pressed', 'true'); hb.classList.remove('hint'); hb.lastChild.textContent = `${q.resonances}　共鳴`; bump(hb); document.querySelectorAll(`[data-qh="${q.id}"]`).forEach(x => { if (x !== hb) { x.setAttribute('aria-pressed', 'true'); x.lastChild.textContent = `${q.resonances}　共鳴`; } }); });
+  hb.addEventListener('click', () => { if (!likedQ.has(q.id)) { likedQ.add(q.id); store.set('g_likedQ', [...likedQ]); } store.set('g_resHint', true); q.resonances++; resQ[q.id] = (resQ[q.id] || 0) + 1; clearTimeout(resQTimer); flushResQ(); hb.setAttribute('aria-pressed', 'true'); hb.classList.remove('hint'); hb.lastChild.textContent = `${q.resonances}　共鳴`; bump(hb); document.querySelectorAll(`[data-qh="${q.id}"]`).forEach(x => { if (x !== hb) { x.setAttribute('aria-pressed', 'true'); x.lastChild.textContent = `${q.resonances}　共鳴`; } }); });
   return hb;
 }
 
@@ -3200,7 +3269,219 @@ async function drawTagC(R) {
   return cv;
 }
 
+
+/* ========== 第十二輪：B 加回的功能 ========== */
+const SPLASH_HTML = ($('#gSplash') || {}).outerHTML || '';
+const LUNG_WHISPERS = ['裂開的地方，才是最甜的。', '別怕，碎片我會一片一片收好。', '苦的心放得最久。這很好。', '切口很漂亮，像你忍住沒哭的樣子。', '你看，裡面還是熱的。', '我不吃它。我只是想看看。', '下一刀，換你來。'];
+const CRIT_POOL = {
+  '迷幻': ['你的呼吸在第三句話之後慢了半拍。我喜歡你假裝清醒的樣子。', '迷霧裡的你最誠實，可惜你自己看不見。', '這份恍惚還很新鮮，別急著醒來。'],
+  '狂熱': ['你燒得太快了。不過灰燼的香氣，我也收。', '一百一十八下。你明知道我在數。', '這麼燙的東西，最好趁熱入口。'],
+  '崩潰': ['裂縫的角度很漂亮，不必拼回去。', '你碎掉的聲音，比道歉好聽。', '別撿了。碎片我會一片一片編號。'],
+  '腐敗': ['你開始褪色了，這正是我等的火候。', '九成五的苦，沒有一絲討好。很好。', '放著吧。腐壞需要時間，而我有的是。']
+};
+function pickCrit(sp) { const pool = [sp.critique || critiqueFor(sp.category, sp.donor), ...(CRIT_POOL[sp.category] || [])]; return noQ(pool[Math.floor(Math.random() * pool.length)]); }
+const ssGet = (k, d) => { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
+const ssSet = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const cutsN = () => +ssGet('g_cuts', 0) || 0;
+const motionOK = () => !reduced();
+
+/* 10 肺的呼吸 */
+function breathe(k = 1) {
+  if (!motionOK() || MODE !== 'main') return;
+  const a = .045 * k, b = .025 * k;
+  document.querySelectorAll('#stage .lb').forEach(g => { if (!g.animate) return; g.animate([{ transform: 'scale(1)' }, { transform: `scale(${1 + a})`, offset: .16 }, { transform: 'scale(.99)', offset: .32 }, { transform: `scale(${1 + b})`, offset: .48 }, { transform: 'scale(1)' }], { duration: 900, easing: 'ease-out' }); });
+}
+function setupBreath() {
+  if (MODE !== 'main') return;
+  const next = () => setTimeout(() => { if (!document.hidden) { breathe(.8 + Math.random() * .4); if (Math.random() < .3) setTimeout(() => breathe(.65), 760); } next(); }, Math.random() < .15 ? 6000 + Math.random() * 3000 : 1400 + Math.random() * 3400);
+  next();
+}
+
+/* 9 切開盤中的肺、11 刀叉 */
+let lungBox = null, cutBusy = false;
+function visLb() { return [...document.querySelectorAll('#stage .lb')].filter(g => { const r = g.getBoundingClientRect(); return r.width > 0 && g.getScreenCTM(); }); }
+function layoutLungs() {
+  const st = $('#stage'), z = $('#lungZone'); if (!st || !z) return;
+  const lb = visLb()[0]; if (!lb) return;
+  const sr = st.getBoundingClientRect(), r = lb.getBoundingClientRect();
+  const pad = Math.max(18, r.width * .18);
+  lungBox = { x: r.left - sr.left, y: r.top - sr.top, w: r.width, h: r.height, sw: sr.width, sh: sr.height };
+  Object.assign(z.style, { left: `${lungBox.x - pad}px`, top: `${lungBox.y - pad * .6}px`, width: `${lungBox.w + pad * 2}px`, height: `${lungBox.h + pad * 1.2}px` });
+  z.tabIndex = st.classList.contains('lifted') ? 0 : -1;
+  const fx = $('#cutFx'); fx.setAttribute('viewBox', `0 0 ${sr.width} ${sr.height}`);
+  const g = guideLine(); let gp = fx.querySelector('.guide');
+  const showGuide = !ssGet('g_cutHint', false) && st.classList.contains('lifted');
+  if (showGuide) { if (!gp) { gp = document.createElementNS('http://www.w3.org/2000/svg', 'path'); gp.setAttribute('class', 'guide'); fx.append(gp); } gp.setAttribute('d', `M${g[0].toFixed(1)} ${g[1].toFixed(1)} L${g[2].toFixed(1)} ${g[3].toFixed(1)}`); }
+  else if (gp) gp.remove();
+  const h = $('#cutHint'); h.classList.toggle('show', showGuide); h.style.left = `${lungBox.x + lungBox.w / 2}px`; h.style.top = `${lungBox.y + lungBox.h + pad * .7}px`;
+  const w = $('#lungWhisper'); w.style.left = `${lungBox.x + lungBox.w / 2}px`; w.style.top = `${Math.max(8, lungBox.y - 46)}px`;
+}
+function guideLine() { const b = lungBox; return [b.x + b.w * .1, b.y + b.h * .28, b.x + b.w * .9, b.y + b.h * .66]; }
+function wobbleCutlery() {
+  if (!motionOK()) return;
+  document.querySelectorAll('#stage .fork, #stage .knife').forEach(u => { if (!u.animate || (u._w && u._w.playState === 'running')) return; const s = u.classList.contains('knife') ? -1 : 1; u._w = u.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${-14 * s}deg)` }, { transform: `rotate(${11 * s}deg)` }, { transform: `rotate(${-6 * s}deg)` }, { transform: 'rotate(0deg)' }], { duration: 720, easing: 'cubic-bezier(.36,.07,.19,.97)' }); });
+}
+function svgLine(cls, x0, y0, x1, y1) { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', `M${x0.toFixed(1)} ${y0.toFixed(1)} L${x1.toFixed(1)} ${y1.toFixed(1)}`); p.setAttribute('class', cls); p.setAttribute('fill', 'none'); p.setAttribute('stroke', '#fff'); p.setAttribute('stroke-linecap', 'round'); return p; }
+function cutLungs(x0, y0, x1, y1) {
+  if (cutBusy) return; cutBusy = true;
+  const fx = $('#cutFx'), sr = $('#stage').getBoundingClientRect();
+  const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+  const fl = svgLine('flash', x0 - ux * 14, y0 - uy * 14, x1 + ux * 14, y1 + uy * 14); fl.setAttribute('stroke-width', '1.6'); fl.setAttribute('pathLength', '1'); fl.setAttribute('stroke-dasharray', '1'); fl.setAttribute('stroke-dashoffset', '1'); fx.append(fl);
+  if (fl.animate) fl.animate([{ strokeDashoffset: 1, opacity: 1 }, { strokeDashoffset: 0, opacity: 1, offset: .4 }, { strokeDashoffset: 0, opacity: 0 }], { duration: 520, easing: 'ease-out', fill: 'forwards' }).finished.then(() => fl.remove()).catch(() => fl.remove()); else setTimeout(() => fl.remove(), 520);
+  visLb().forEach(g => {
+    const m = g.getScreenCTM(); if (!m) return; const inv = m.inverse(); const svg = g.ownerSVGElement;
+    const pt = (x, y) => { const q = svg.createSVGPoint(); q.x = sr.left + x; q.y = sr.top + y; return q.matrixTransform(inv); };
+    const a = pt(x0 - ux * 120, y0 - uy * 120), b = pt(x1 + ux * 120, y1 + uy * 120);
+    const sc = g.querySelector('.scars'); if (!sc) return; const olds = sc.querySelectorAll('path'); if (olds.length >= 6) olds[0].remove();
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)} L${b.x.toFixed(1)} ${b.y.toFixed(1)}`); p.setAttribute('stroke', sc.dataset.acc || '#7A1E22'); p.setAttribute('stroke-width', '1.3'); p.setAttribute('vector-effect', 'non-scaling-stroke'); p.setAttribute('pathLength', '1'); p.setAttribute('stroke-dasharray', '1'); p.setAttribute('stroke-dashoffset', motionOK() ? '1' : '0'); sc.append(p);
+    if (motionOK() && p.animate) p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 800, delay: 260, easing: 'ease-out', fill: 'forwards' });
+    if (motionOK() && g.animate) g.animate([{ transform: 'translate(0,0) rotate(0deg)' }, { transform: `translate(${(-uy * 7).toFixed(1)}px,${(ux * 7).toFixed(1)}px) rotate(-2deg)`, offset: .3 }, { transform: `translate(${(uy * 3).toFixed(1)}px,${(-ux * 3).toFixed(1)}px) rotate(1deg)`, offset: .6 }, { transform: 'translate(0,0) rotate(0deg)' }], { duration: 620, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
+  });
+  const w = $('#lungWhisper'); let i; do { i = Math.floor(Math.random() * LUNG_WHISPERS.length); } while (i === w._i && LUNG_WHISPERS.length > 1); w._i = i;
+  w.textContent = `「${LUNG_WHISPERS[i]}」`; w.classList.add('on'); clearTimeout(w._t); w._t = setTimeout(() => w.classList.remove('on'), 3600);
+  chime(329.63); ssSet('g_cuts', cutsN() + 1); ssSet('g_cutHint', true); paintBill(); layoutLungs();
+  setTimeout(() => { breathe(1.15); cutBusy = false; }, 900);
+}
+function setupLungs() {
+  const z = $('#lungZone'); if (!z || MODE !== 'main') return;
+  const st = $('#stage'); let a = null, b = null, tmp = null;
+  const rel = (e) => { const r = st.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const clear = () => { if (tmp) { tmp.remove(); tmp = null; } };
+  z.addEventListener('pointerdown', (e) => { if (e.button > 0) return; a = b = rel(e); try { z.setPointerCapture(e.pointerId); } catch (er) {} });
+  z.addEventListener('pointermove', (e) => { if (!a) return; b = rel(e); if (!tmp && Math.hypot(b.x - a.x, b.y - a.y) > 6) { tmp = svgLine('tmp', a.x, a.y, b.x, b.y); tmp.setAttribute('stroke-width', '1'); tmp.setAttribute('opacity', '.55'); $('#cutFx').append(tmp); } if (tmp) tmp.setAttribute('d', `M${a.x.toFixed(1)} ${a.y.toFixed(1)} L${b.x.toFixed(1)} ${b.y.toFixed(1)}`); });
+  const end = (cancel) => {
+    if (!a) return; const s0 = a, s1 = b || a; a = b = null; clear(); if (cancel || !lungBox) return;
+    const d = Math.hypot(s1.x - s0.x, s1.y - s0.y);
+    if (d < 8) { wobbleCutlery(); breathe(1); return; }
+    const cx = lungBox.x + lungBox.w / 2, cy = lungBox.y + lungBox.h / 2;
+    const t = Math.max(0, Math.min(1, ((cx - s0.x) * (s1.x - s0.x) + (cy - s0.y) * (s1.y - s0.y)) / (d * d)));
+    const off = Math.hypot(s0.x + (s1.x - s0.x) * t - cx, s0.y + (s1.y - s0.y) * t - cy);
+    if (d >= 30 && off < Math.max(lungBox.w, lungBox.h) * .42) cutLungs(s0.x, s0.y, s1.x, s1.y);
+  };
+  z.addEventListener('pointerup', () => end(false)); z.addEventListener('pointercancel', () => end(true));
+  z.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && lungBox) { e.preventDefault(); const g = guideLine(); cutLungs(g[0], g[1], g[2], g[3]); } });
+  addEventListener('resize', () => requestAnimationFrame(layoutLungs));
+  setTimeout(layoutLungs, 300);
+}
+
+/* 33 手機陀螺儀帶動主視覺 */
+function heroGyro() {
+  if (MODE !== 'main' || !motionOK()) return; const st = $('#stage'); if (!st) return;
+  const r = st.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  st.querySelectorAll('.half svg').forEach(s => { s.style.translate = `${(-gyro.x * 16).toFixed(1)}px ${(-gyro.y * 16).toFixed(1)}px`; });
+  const t = st.querySelector('.ttl'); if (t) t.style.translate = `${(gyro.x * 7).toFixed(1)}px ${(gyro.y * 7).toFixed(1)}px`;
+}
+
+/* 12 調味粉（跟著游標灑落；觸控點一下灑一撮、長按持續倒） */
+function setupDust() {
+  const cv = $('#gDust'); if (!cv || MODE === 'comanda') { if (cv) cv.remove(); return; }
+  const ctx = cv.getContext('2d'); const DARK = ['#7A1E22', '#4A2A22', '#6B645B', '#161413'], LIGHT = ['#E9E2D3', '#D9959A', '#FFFFFF', '#C9B99A'];
+  let dpr = 1, w = 0, h = 0, parts = [], raf = null, lx = null, ly = null, bgT = 0, bgX = -1, bgY = -1, bgDark = false;
+  const resize = () => { dpr = Math.min(2, devicePixelRatio || 1); w = innerWidth; h = innerHeight; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.width = `${w}px`; cv.style.height = `${h}px`; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  resize(); addEventListener('resize', resize);
+  const isDark = (x, y) => {
+    const now = performance.now(); if (now - bgT < 120 && Math.abs(x - bgX) < 40 && Math.abs(y - bgY) < 40) return bgDark;
+    bgT = now; bgX = x; bgY = y; cv.style.display = 'none'; let n = document.elementFromPoint(x, y); cv.style.display = '';
+    if (n && n.closest && n.closest('#stage')) { const r = n.closest('#stage').getBoundingClientRect(); bgDark = x > r.left + r.width / 2; return bgDark; }
+    while (n && n !== document.documentElement) { const c = getComputedStyle(n).backgroundColor; const m = c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/); if (m && (m[4] === undefined || +m[4] > .5)) { bgDark = (+m[1] * .299 + +m[2] * .587 + +m[3] * .114) < 128; return bgDark; } n = n.parentElement; }
+    bgDark = false; return bgDark;
+  };
+  const spawn = (x, y, vx0) => {
+    if (!motionOK()) return; const pal = isDark(x, y) ? LIGHT : DARK; const c = 1 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < c; i++) { if (parts.length >= 202) parts.shift(); parts.push({ x: x + (Math.random() - .5) * 12, y: y + (Math.random() - .5) * 8, vx: (Math.random() - .5) * .5 + vx0 * .012, vy: .05 + Math.random() * .25, size: .4 + Math.random() * .8, rot: Math.random() * Math.PI, vr: (Math.random() - .5) * .12, life: 0, max: 70 + Math.random() * 60, color: pal[Math.floor(Math.random() * pal.length)], flake: Math.random() < .35 }); }
+    if (!raf) raf = requestAnimationFrame(tick);
+  };
+  const tick = () => {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.life++; if (p.life >= p.max) { parts.splice(i, 1); continue; }
+      p.vy = Math.min(1.4, p.vy + .02); p.vx *= .97; if (gyro.on) p.vx += gyro.x * .05; if (p.flake) p.x += Math.sin(p.life * .15 + p.rot) * .08; p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+      ctx.globalAlpha = Math.max(0, (1 - p.life / p.max) * (.65 + .35 * Math.sin(p.life * .6 + p.rot * 3)) * .55); ctx.fillStyle = p.color;
+      if (p.flake) { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillRect(-p.size * .8, -p.size * .35, p.size * 1.6, p.size * .7); ctx.restore(); } else { ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, 6.2832); ctx.fill(); } }
+    ctx.globalAlpha = 1; raf = parts.length ? requestAnimationFrame(tick) : null;
+  };
+  addEventListener('pointermove', (e) => { if (e.pointerType && e.pointerType !== 'mouse') return; if (lx === null) { lx = e.clientX; ly = e.clientY; return; } const dx = e.clientX - lx, dy = e.clientY - ly; if (Math.hypot(dx, dy) < 7) return; lx = e.clientX; ly = e.clientY; spawn(e.clientX, e.clientY, dx); }, { passive: true });
+  let pt = null, pl = null, tx = 0, ty = 0; const stop = () => { clearTimeout(pt); clearInterval(pl); pt = pl = null; };
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; tx = e.clientX; ty = e.clientY; for (let k = 0; k < 4; k++) spawn(tx, ty, 0); stop(); pt = setTimeout(() => { pl = setInterval(() => spawn(tx, ty, 0), 45); }, 260); }, { passive: true });
+  addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') { tx = e.clientX; ty = e.clientY; } }, { passive: true });
+  ['pointerup', 'pointercancel', 'blur', 'scroll'].forEach(ev => addEventListener(ev, stop, { passive: true }));
+}
+
+/* 3 章節列滑塊 */
+function setupNavSlider() {
+  document.querySelectorAll('.topnav .nl, .topnav .nr').forEach(nav => {
+    const bar = el('span', { class: 'slider', 'aria-hidden': 'true' }); nav.append(bar); let inside = false;
+    const place = (a) => {
+      if (!a) { bar.style.opacity = '0'; return; }
+      const rg = document.createRange(); rg.selectNodeContents(a); const t = rg.getBoundingClientRect(), n = nav.getBoundingClientRect();
+      bar.style.width = `${t.width}px`; bar.style.transform = `translate(${(t.left - n.left).toFixed(1)}px, ${(t.bottom - n.top + 5).toFixed(1)}px)`; bar.style.opacity = '1';
+    };
+    const cur = () => nav.querySelector('a[aria-current="true"]');
+    nav.querySelectorAll('a').forEach(a => { a.addEventListener('pointerenter', () => { inside = true; place(a); }); a.addEventListener('focus', () => place(a)); a.addEventListener('blur', () => { if (!inside) place(cur()); }); });
+    nav.addEventListener('pointerleave', () => { inside = false; place(cur()); });
+    new MutationObserver(() => { if (!inside) place(cur()); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ['aria-current'] });
+    addEventListener('resize', () => place(cur())); if (document.fonts) document.fonts.ready.then(() => place(cur())); place(cur());
+  });
+}
+
+/* 1 字級 */
+function applyFs(k, say) {
+  k = ['s', 'm', 'l'].includes(k) ? k : 'm'; store.set('g_fs', k);
+  if (k === 'm') document.documentElement.removeAttribute('data-fs'); else document.documentElement.setAttribute('data-fs', k);
+  document.querySelectorAll('.fs-pick [data-fs]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fs === k)));
+  if (say) toast(`字級：${({ s: '小', m: '中', l: '大' })[k]}`);
+}
+
+/* 17 食譜長文 */
+function fitPvMsg() {
+  const m = $('#pvMsg'); const old = $('#pvMore'); if (old) old.remove(); m.classList.remove('full');
+  requestAnimationFrame(() => {
+    if (m.scrollHeight <= m.clientHeight + 2) return;
+    const b = el('button', { class: 'pv-more', type: 'button', id: 'pvMore', 'aria-expanded': 'false', text: '讀完全文' });
+    b.addEventListener('click', () => { const on = !m.classList.contains('full'); m.classList.toggle('full', on); b.textContent = on ? '克制食慾' : '讀完全文'; b.setAttribute('aria-expanded', String(on)); if (!on) m.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' }); });
+    m.after(b);
+  });
+}
+/* 18 從食譜跳到館藏 */
+function findInArchive(sp) {
+  filter = '全部'; donorQ = ''; const q = $('#qDonor'); if (q) q.value = '';
+  const i = shelfList().findIndex(x => x.id === sp.id); if (i >= shown) shown = i + 1;
+  curId = sp.id; renderArchive(); renderView(sp); renderIndex();
+  $('#archive').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' });
+  if (isM()) setTimeout(openSheet, 600);
+}
+/* 26 再來一次 */
+function restartSupper() {
+  ssSet('g_cuts', 0); ssSet('g_cutHint', false); viewed.clear(); store.set('g_viewed', []); resTotal = 0; store.set('g_resTotal', 0); store.set('g_drips', 0);
+  document.querySelectorAll('#stage .scars').forEach(g => { g.textContent = ''; });
+  paintBill(); scrollTo({ top: 0, behavior: 'auto' });
+  if (SPLASH_HTML && !$('#gSplash') && !reduced()) { document.body.insertAdjacentHTML('afterbegin', SPLASH_HTML); setupSplash(); }
+  setTimeout(layoutLungs, 60);
+}
+function setupB12() {
+  if (MODE === 'main') { setupLungs(); setupBreath(); }
+  setupDust(); setupNavSlider();
+  applyFs(store.get('g_fs', 'm'), false);
+  document.querySelectorAll('.fs-pick [data-fs]').forEach(b => b.addEventListener('click', () => applyFs(b.dataset.fs, true)));
+  // 15 複製圖片／文字
+  $('#cardCopy').addEventListener('click', async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': cardBlob })]); toast('已複製圖片。'); } catch (e) { toast('此瀏覽器不允許複製圖片，請改用存下圖卡或長按儲存。'); } });
+  $('#cardCopyTxt').addEventListener('click', copyLabel);
+  // 16 GIF 提示
+  const gn = el('p', { class: 'gif-note', id: 'fGifNote', hidden: '', text: 'GIF 在館藏裡預設靜止，滑過或點一下才會播放；GIF 只能調整位置，不能縮放。' }); $('#fThumb').after(gn);
+  const syncGif = () => { gn.hidden = !gifData || $('#fThumb').hidden; };
+  new MutationObserver(syncGif).observe($('#fThumb'), { attributes: true, attributeFilter: ['hidden'] }); $('#fImgDel').addEventListener('click', () => setTimeout(syncGif));
+  // 20 搜尋
+  let qt; $('#qDonor').addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { donorQ = e.target.value.trim().toLowerCase(); shown = PAGE(); renderArchive(); }, 120); });
+  // 24 顯微
+  $('#holoScope').addEventListener('click', () => { const h = $('#holoCard'); const on = h.classList.toggle('preserved'); $('#holoScope').textContent = on ? '顯示原色' : '恢復封存'; $('#holoStat').textContent = on ? '防腐封存中' : '已顯影原色'; });
+  // 26
+  $('#billAgain').addEventListener('click', restartSupper);
+  // 29 字數
+  const cnt = () => { $('#aCount').textContent = `${$('#aQ').value.length} / 300`; };
+  $('#aQ').addEventListener('input', cnt); $('#askForm').addEventListener('reset', () => setTimeout(cnt)); cnt();
+}
+
 function init() {
+  try { setupB12(); } catch (e) { console.warn(e); }
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   scrollTo(0, 0);
@@ -3264,7 +3545,7 @@ function init() {
   $('#vidDlg').addEventListener('close', () => { $('#vidSlot').textContent = ''; });
   $('#repForm').addEventListener('submit', sendReport);
   $('#allMore').addEventListener('click', () => { allShown += 6; renderAll(); });
-  $('#billMenu').addEventListener('click', () => { const id = store.get('g_lastId', ''); const sp = specimens.find(x => x.id === id) || pvSealed; if (sp) openMenuCard(sp); else toast('先獻上一枚標本，才有今晚的菜單卡。'); });
+  $('#billMenu').addEventListener('click', () => { const id = store.get('g_lastId', ''); const sp = specimens.find(x => x.id === id) || pvSealed; if (sp) openMenuCard(sp); else $('#offer').scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth' }); });
   setupModes();
   sync(); loadQA(); loadWax();
   addEventListener('pagehide', () => { flushWax(); flushRes(); });
