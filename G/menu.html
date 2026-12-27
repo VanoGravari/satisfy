@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script id="soloMode">if(/\/comanda(\.html)?$/i.test(location.pathname))document.documentElement.classList.add("solo")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>標本與殘骸｜Vano Gravari 生誕</title>
 <meta name="description" content="標本與殘骸：因Vano Gravari而存在。回答四道題、貼上氣味標籤並獻詞，翻閱其他人留下的館藏。">
@@ -779,6 +780,22 @@ html.menu-only .split > .w,html.menu-only .split > .k{overflow:visible;height:au
 @media (min-width:761px){.k.billside{padding-bottom:10px !important}}
 @media (min-width:761px) and (max-height:800px){.k.billside{padding-top:calc(var(--navh) + 4px) !important;padding-bottom:6px !important}#bill .bill-it{margin-top:6px !important;font-size:16px}#bill .bill-dl{min-height:28px;margin-top:0}}
 @media (max-width:760px){.bill-foot{margin-top:28px}}
+
+/* 獨立點餐單頁 */
+html.solo #gSplash,html.solo #gFx,html.solo .topnav,html.solo main,html.solo .mbar{display:none !important}
+html.solo body{min-height:100svh;background:linear-gradient(90deg,var(--paper) 0 50%,var(--night) 50% 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:84px 16px 40px;overflow-x:hidden}
+html.solo body::before{content:"";position:fixed;top:0;bottom:0;left:50%;width:1px;background:var(--red);opacity:.55;pointer-events:none}
+html.solo #askDlg{position:relative;inset:auto;margin:0 auto;display:block;box-shadow:0 30px 80px rgba(0,0,0,.35);outline:1px solid rgba(22,20,19,.14);z-index:1}
+html.solo #askDlg .x{display:none}
+.solo-top{position:fixed;top:0;left:0;right:0;height:var(--navh);display:flex;align-items:center;justify-content:space-between;padding:0 var(--padx);z-index:2}
+.solo-top a{display:flex;align-items:center;gap:10px;min-height:44px;font-family:var(--mincho);font-size:14px;letter-spacing:.3em;text-decoration:none}
+.solo-top a:first-child{color:var(--ink)}.solo-top a:last-child{color:var(--sub-k);letter-spacing:.12em;text-decoration:underline;text-underline-offset:5px}
+.solo-top .lg{width:28px;height:28px;flex:none}
+.solo-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;margin-top:22px;padding-top:16px;border-top:1px solid rgba(22,20,19,.14);font-family:var(--hei);font-size:14px}
+.solo-links a{color:var(--ink);text-decoration:underline;text-underline-offset:5px;display:inline-flex;align-items:center;min-height:44px}
+.solo-links a.sub{color:var(--sub-w)}
+@media (max-width:760px){html.solo body{background:var(--paper);padding:72px 12px 28px;justify-content:flex-start}html.solo body::before{display:none}html.solo #askDlg{box-shadow:none;outline:0;max-width:100%}.solo-top a:last-child{color:var(--sub-w)}}
+
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
 </style>
 </head>
@@ -2332,7 +2349,15 @@ function setupModes() {
     $('.topnav').append(el('a', { class: 'menu-back', href: './', text: '回到餐桌' }));
     document.title = '已回覆的點餐單｜標本與殘骸';
   }
-  if (MODE === 'comanda') setTimeout(() => { paintAskQuota(); paintRepQuota(); renderMine(); $('#askDlg').showModal(); $('#aQ').focus({ preventScroll: true }); }, 200);
+  if (MODE === 'comanda') {
+    document.title = '點餐單｜標本與殘骸';
+    const top = el('div', { class: 'solo-top' }); top.innerHTML = `<a href="./"><svg class="lg" viewBox="0 0 64 64" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M46.88 11.15Q46.48 10.79 45.82 10.59Q45.16 10.39 44.49 10.41Q43.83 10.43 39.51 11.01Q35.19 11.59 23.85 12.84Q12.50 14.08 8.68 14.34Q4.86 14.61 4.36 14.69Q3.86 14.77 3.42 14.95Q2.98 15.13 2.55 15.57Q2.13 16.01 1.97 16.49Q1.81 16.98 1.83 17.38Q1.85 17.78 1.97 18.12Q2.09 18.46 2.53 18.90Q2.98 19.35 3.62 19.53Q4.26 19.71 8.32 19.49Q12.38 19.27 19.37 18.64Q26.36 18.02 28.46 17.76Q30.57 17.50 30.84 17.54Q31.10 17.58 28.32 19.91Q25.55 22.24 23.54 24.43Q21.54 26.62 20.89 27.46Q20.25 28.30 19.29 29.85Q18.32 31.40 17.68 32.70Q17.04 34.01 16.59 35.29Q16.15 36.58 15.91 37.72Q15.67 38.87 15.63 40.36Q15.59 41.84 15.69 42.71Q15.79 43.57 16.11 44.61Q16.43 45.66 16.82 46.40Q17.20 47.14 17.78 47.95Q18.36 48.75 18.96 49.37Q19.57 50.00 20.59 50.74Q21.62 51.48 22.74 52.03Q23.87 52.57 24.89 52.87Q25.91 53.17 27.32 53.37Q28.73 53.57 29.85 53.59Q30.98 53.61 32.60 53.45Q34.23 53.29 35.62 52.95Q37.00 52.61 37.86 52.29Q38.73 51.97 39.81 51.34Q40.90 50.72 41.68 50.00Q42.46 49.27 42.89 48.63Q43.31 47.99 43.57 47.18Q43.83 46.38 43.79 45.46Q43.75 44.53 43.37 43.63Q42.99 42.73 42.22 41.80Q41.46 40.88 40.82 40.36Q40.17 39.83 38.67 38.91Q37.16 37.99 37.26 37.91Q37.36 37.82 39.23 37.36Q41.10 36.90 41.24 37.02Q41.38 37.14 41.74 38.17Q42.10 39.19 42.52 40.03Q42.95 40.88 43.85 42.16Q44.75 43.45 45.74 44.39Q46.72 45.34 47.31 45.72Q47.89 46.10 48.75 46.52Q49.62 46.94 50.70 47.24Q51.78 47.55 52.45 47.65Q53.11 47.75 53.83 47.77Q54.56 47.79 55.46 47.69Q56.36 47.59 57.33 47.35Q58.29 47.10 58.93 46.84Q59.58 46.58 60.22 46.12Q60.86 45.66 61.28 45.12Q61.71 44.57 61.93 43.91Q62.15 43.25 62.09 42.38Q62.03 41.52 61.89 41.12Q61.75 40.72 61.45 40.24Q61.14 39.75 60.64 39.25Q60.14 38.75 59.66 38.47Q59.18 38.19 58.69 38.09Q58.21 37.99 57.73 38.05Q57.25 38.11 56.87 38.31Q56.48 38.51 56.14 38.89Q55.80 39.27 55.64 39.67Q55.48 40.07 55.48 40.56Q55.48 41.04 55.66 41.48Q55.84 41.92 55.76 42.06Q55.68 42.20 54.50 42.26Q53.31 42.32 52.31 42.04Q51.30 41.76 50.54 41.28Q49.78 40.80 48.85 39.75Q47.93 38.71 47.45 37.70Q46.96 36.70 46.50 35.33Q46.04 33.97 45.68 33.35Q45.32 32.72 44.73 32.24Q44.15 31.76 43.43 31.54Q42.71 31.32 42.18 31.32Q41.66 31.32 40.68 31.50Q39.69 31.68 35.43 32.72Q31.18 33.77 30.17 34.23Q29.17 34.69 28.87 34.97Q28.57 35.25 28.30 35.68Q28.04 36.10 27.92 36.60Q27.80 37.10 27.82 37.52Q27.84 37.95 27.94 38.29Q28.04 38.63 28.30 39.03Q28.57 39.43 29.21 39.95Q29.85 40.48 32.12 41.58Q34.39 42.69 35.86 43.61Q37.32 44.53 37.72 44.92Q38.13 45.30 38.23 45.50Q38.33 45.70 38.15 45.92Q37.97 46.14 37.60 46.38Q37.24 46.62 35.92 47.14Q34.59 47.67 33.41 47.89Q32.22 48.11 30.92 48.15Q29.61 48.19 28.30 48.01Q27.00 47.83 26.05 47.51Q25.11 47.18 24.17 46.60Q23.22 46.02 22.76 45.54Q22.30 45.06 21.86 44.25Q21.41 43.45 21.23 42.67Q21.05 41.88 21.01 41.18Q20.97 40.48 21.21 39.13Q21.46 37.78 22.20 35.98Q22.94 34.17 24.41 32.00Q25.87 29.83 26.74 28.85Q27.60 27.86 29.03 26.48Q30.45 25.09 32.82 23.24Q35.19 21.39 37.82 19.83Q40.46 18.26 42.81 17.20Q45.16 16.13 45.94 15.69Q46.72 15.25 47.14 14.69Q47.57 14.12 47.65 13.84Q47.73 13.56 47.73 13.08Q47.73 12.60 47.51 12.05Q47.29 11.51 46.88 11.15Z"/></svg><span>標本與殘骸</span></a><a href="./menu.html">已回覆的點餐單</a>`;
+    document.body.prepend(top);
+    const links = el('div', { class: 'solo-links' }); links.innerHTML = '<a href="./menu.html">看已回覆的點餐單</a><a class="sub" href="./">回到餐桌</a>';
+    $('#askDlg .dlg').append(links);
+    const d = $('#askDlg'); d.addEventListener('cancel', (e) => e.preventDefault()); d.addEventListener('close', () => d.show());
+    paintAskQuota(); paintRepQuota(); renderMine(); d.show(); setTimeout(() => $('#aQ').focus({ preventScroll: true }), 120);
+  }
 }
 
 
