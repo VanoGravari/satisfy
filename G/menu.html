@@ -829,6 +829,18 @@ html[data-fs="l"] :is(.qtext,.ans,.pv-msg,.ingr,.note .b,#spMsg,#spCritB,#whispe
   .idx-rail i{position:absolute;left:-1px;width:3px;background:var(--rose);opacity:.85}
   .idx-wrap.no-scroll .idx-rail{display:none}
 }
+
+/* 靜態背景紋理（手機、減少動態時） */
+html.static-tex body::after{content:"";position:fixed;inset:0;z-index:24;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-size:220px;mix-blend-mode:soft-light;opacity:.55}
+html.static-tex body::before{content:"";position:fixed;inset:0;z-index:24;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='900' fill='none' stroke='white' stroke-width='.7' stroke-linecap='round'><path d='M-20 140 C120 90 220 210 380 150 S560 80 640 120' opacity='.5'/><path d='M40 420 C160 380 260 470 420 430' opacity='.35'/><path d='M-10 690 C140 650 300 760 470 700 S600 640 650 680' opacity='.45'/><path d='M300 40 C320 160 260 260 300 380' opacity='.25'/><path d='M520 520 C480 610 540 720 500 860' opacity='.3'/></svg>");background-size:600px 900px;mix-blend-mode:difference;opacity:.16}
+html.solo.static-tex body::before{display:none}
+.m-word{display:none}
+@media (max-width:760px){
+  .split > .w{position:relative;isolation:isolate}
+  .m-word{display:block;position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+  .m-word span{position:absolute;left:-6%;top:38%;white-space:nowrap;font-family:var(--ital);font-style:italic;font-size:clamp(64px,22vw,96px);line-height:1;color:currentColor;opacity:.06;transform:rotate(-6deg)}
+  .m-word.alt span{left:auto;right:-8%;top:62%;transform:rotate(4deg)}
+}
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
 </style>
 </head>
@@ -1966,6 +1978,7 @@ function paraTick() {
   box.children[1].style.transform = `translate3d(0,${(-y * (1 - PARA.mid)).toFixed(1)}px,0)`;
 }
 function fxApply() {
+  if (typeof staticTex === 'function') staticTex();
   const on = !reduced() && MODE !== 'menu';
   if (on && !fxRun) { fxRun = true; fxResize(); requestAnimationFrame(fxLoop); buildPara(); }
   if (!on) { fxRun = false; if (fxCtx) fxCtx.clearRect(0, 0, fxW, fxH); const b = $('#gPara'); if (b) b.textContent = ''; }
@@ -3262,7 +3275,15 @@ function setupIdxRail() {
   ol.addEventListener('scroll', paint, { passive: true }); addEventListener('resize', paint);
   new MutationObserver(() => requestAnimationFrame(paint)).observe(ol, { childList: true }); paint();
 }
+
+function staticTex() { document.documentElement.classList.toggle('static-tex', isM() || reduced()); }
+function setupMWords() {
+  const W = ['Le Spoglie', 'Dolce Decadenza', 'Natura Morta']; let k = 0;
+  document.querySelectorAll('main .split:not(#overture) > .w').forEach((w) => { const b = el('div', { class: 'm-word' + (k % 2 ? ' alt' : ''), 'aria-hidden': 'true' }, el('span', { text: W[k % 3] })); w.prepend(b); k++; });
+  staticTex(); addEventListener('resize', staticTex);
+}
 function init() {
+  try { setupMWords(); } catch (e) { console.warn(e); }
   try { setupIdxRail(); } catch (e) { console.warn(e); }
   fitCandle();
   try { setupB12(); } catch (e) { console.warn(e); }
