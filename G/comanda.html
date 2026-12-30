@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xzfOT27gBowclwp7xvRcBqku16GEAVZRHEa41KQxYIk=' 'sha256-z/dgHHj/hD3FoYmSuDsLRgBmJIJ4s+pxD22rB5NjQkg=' 'sha256-59trfWH/TdEK6rJEfKC/Wc1yavMOIRnNJgYPyd8E2Uw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script id="themeBoot">(function(){var K=["a","b","c","d"],t="a";try{var p=localStorage.getItem("g_theme"),r=document.referrer,sub=/\/(menu|comanda)(\.html)?$/i.test(location.pathname);if(K.indexOf(p)<0)t="a";else if(sub&&r.indexOf(location.origin+"/")===0)t=p;else t=K[Math.floor(Math.random()*4)];localStorage.setItem("g_theme",t)}catch(e){}document.documentElement.setAttribute("data-theme",t)})()</script>
 <script id="soloMode">if(/\/comanda(\.html)?$/i.test(location.pathname))document.documentElement.classList.add("solo")</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1632,7 +1634,7 @@ async function submitOffer(e) {
   const btn = $('#fSubmit'); const label = btn.textContent; btn.disabled = true; btn.textContent = '封蠟中……';
   try {
     const image = bakeZoom(), pos = imgData ? posStr(imgPos) : '';
-    const d = await post({ action: 'add', donor, message, category, critique: critiqueFor(category, donor), flavorNote: FLAVOR_META[category].subtitle, image, website: $('#fHp').value || '', avatar: avatarData, imagePos: pos, artist: imgData ? artist : '', video: videoId, gif: imgData ? gifData : '' });
+    const d = await post({ action: 'add', donor, message, category, device: askDev(), image, website: $('#fHp').value || '', avatar: avatarData, imagePos: pos, artist: imgData ? artist : '', video: videoId, gif: imgData ? gifData : '' });
     const sp = normSpec(d.specimen);
     if (sp) {
       if (!sp.image && image) sp._local = image; if (!sp.avatar && avatarData) sp.avatar = avatarData; if (!sp.video && videoId) sp.video = videoId;
@@ -1649,7 +1651,7 @@ async function submitOffer(e) {
     paintPreview(); renderArchive(); paintBill(); paintOfferQuota();
     if (isM()) flipOffer(true);
   } catch (err) {
-    console.warn('[館藏] 送出失敗：', err); toast('這次沒能送進館藏，再試一次吧。');
+    console.warn('[館藏] 送出失敗：', err); const m = err && err.message; if (m === 'limit') { store.set('g_offerQuota', { d: today(), n: 5 }); paintOfferQuota(); } toast(m === 'limit' ? '今晚已獻上 5 枚，明天再來吧。' : m === 'busy' ? '此刻獻上的人太多，請晚點再來。' : '這次沒能送進館藏，再試一次吧。');
   } finally { btn.disabled = false; btn.textContent = label; }
 }
 function flipOffer(on) {
