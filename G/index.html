@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xzfOT27gBowclwp7xvRcBqku16GEAVZRHEa41KQxYIk=' 'sha256-z/dgHHj/hD3FoYmSuDsLRgBmJIJ4s+pxD22rB5NjQkg=' 'sha256-59trfWH/TdEK6rJEfKC/Wc1yavMOIRnNJgYPyd8E2Uw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xzfOT27gBowclwp7xvRcBqku16GEAVZRHEa41KQxYIk=' 'sha256-z/dgHHj/hD3FoYmSuDsLRgBmJIJ4s+pxD22rB5NjQkg=' 'sha256-kmIY2fKcKQuIyr2gEG9iJiFDEasTAEYEhY0vu5rNNdM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src https://script.google.com https://script.googleusercontent.com; frame-src https://www.youtube.com; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script id="themeBoot">(function(){var K=["a","b","c","d"],t="a";try{var p=localStorage.getItem("g_theme"),r=document.referrer,sub=/\/(menu|comanda)(\.html)?$/i.test(location.pathname);if(K.indexOf(p)<0)t="a";else if(sub&&r.indexOf(location.origin+"/")===0)t=p;else t=K[Math.floor(Math.random()*4)];localStorage.setItem("g_theme",t)}catch(e){}document.documentElement.setAttribute("data-theme",t)})()</script>
 <script id="soloMode">if(/\/comanda(\.html)?$/i.test(location.pathname))document.documentElement.classList.add("solo")</script>
@@ -250,7 +250,7 @@ dialog[open]{animation:dlg 240ms var(--ease)}
 
 /* ---------- 手機：接縫轉成橫向 ---------- */
 @media (max-width:760px){
-  .topnav{background:none;mix-blend-mode:difference}
+  .topnav{background:none}
   .topnav nav,.topnav .mk{display:none}
   .topnav .ph{display:flex;position:absolute;justify-content:space-between;align-items:center;pointer-events:auto;color:var(--spore)}
   .topnav .ph .brand{min-height:44px;display:flex;align-items:center;font-family:var(--mincho);font-size:14px;letter-spacing:.08em;text-decoration:none}
@@ -910,6 +910,15 @@ li.card.flipped .crackle{visibility:hidden}
   #bill .bill-dl{min-height:44px}
   #spView .sp-act{gap:0 24px}
   #spView .sp-act .heart{flex-basis:100%;justify-content:flex-start}
+}
+
+/* 第二十三輪：Logo 與站名跟著燈色 */
+.topnav .logo,.topnav .ph .brand,.solo-top a:first-child{color:var(--red);transition:color .2s}
+@media (max-width:760px){
+  .topnav{mix-blend-mode:normal}
+  .topnav .ph button,.topnav .ph .rules-m{color:var(--ink);transition:color .2s}
+  .topnav.on-k .ph .brand{color:var(--rose)}
+  .topnav.on-k .ph button,.topnav.on-k .ph .rules-m{color:var(--bone)}
 }
 body.no-motion *,body.no-motion *::before,body.no-motion *::after{animation-duration:1ms!important;animation-iteration-count:1!important;transition-duration:1ms!important}
 
@@ -3499,10 +3508,33 @@ function setupDraft() {
   addEventListener('pagehide', () => { if (t) { clearTimeout(t); save(); } });
   f.addEventListener('reset', () => { clearTimeout(t); t = 0; try { localStorage.removeItem('g_draft'); } catch (e) {} });
 }
+/* 手機頂欄壓在紙上還是夜上：看頂欄中線底下是哪一塊 */
+function setupNavTone() {
+  const nav = $('.topnav'), st = $('#stage'), blocks = [...document.querySelectorAll('main .w, main .k')];
+  const Y = 28; let tk = false;
+  // 手機是一章一色，.w 也可能是夜色，所以看實際底色，不看類名
+  const night = (e) => {
+    const k = getComputedStyle(document.documentElement).getPropertyValue('--night-c').replace(/\s/g, '');
+    for (; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor.replace(/\s/g, ''); if (c !== 'rgba(0,0,0,0)') return c === `rgb(${k})`; }
+    return false;
+  };
+  const up = () => {
+    tk = false; if (!isM()) return;
+    const at = (r) => r.height > 0 && r.top <= Y && r.bottom > Y;
+    const b = blocks.find(e => at(e.getBoundingClientRect())), r = st.getBoundingClientRect();
+    nav.classList.toggle('on-k', b ? night(b) : at(r) && Y > r.top + r.height * .47);
+  };
+  const rq = () => { if (!tk) { tk = true; requestAnimationFrame(up); } };
+  addEventListener('scroll', rq, { passive: true }); addEventListener('resize', rq);
+  new ResizeObserver(rq).observe(document.body);
+  new MutationObserver(rq).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  new MutationObserver(rq).observe($('#offer'), { attributes: true, attributeFilter: ['class'] });
+  up();
+}
 function init() {
   setupTheme();
   try { setupCardWall(); setupJumpRail(); setupTapKnife(); } catch (e) { console.warn(e); }
-  try { setupMWords(); } catch (e) { console.warn(e); }
+  try { setupMWords(); setupNavTone(); } catch (e) { console.warn(e); }
   try { setupIdxRail(); } catch (e) { console.warn(e); }
   fitCandle();
   try { setupB12(); } catch (e) { console.warn(e); }
